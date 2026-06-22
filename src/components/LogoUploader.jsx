@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { processImage, fileToDataUrl, isAcceptedType, fileFromPaste } from '../services/logoService.js'
+import CropEditor from './CropEditor.jsx'
 
 // Controlled component: `value` is the processed PNG dataURL, `onChange(dataUrl|null)`.
 export default function LogoUploader({ value, onChange }) {
@@ -107,73 +108,6 @@ export default function LogoUploader({ value, onChange }) {
           }}
         />
       )}
-    </div>
-  )
-}
-
-// Minimal drag-to-select crop editor rendered inline.
-function CropEditor({ src, onApply, onCancel }) {
-  const imgRef = useRef(null)
-  const [sel, setSel] = useState(null) // {x,y,w,h} in displayed px
-  const [start, setStart] = useState(null)
-  const [natural, setNatural] = useState({ w: 1, h: 1 })
-
-  const onDown = (e) => {
-    const rect = imgRef.current.getBoundingClientRect()
-    setStart({ x: e.clientX - rect.left, y: e.clientY - rect.top })
-    setSel(null)
-  }
-  const onMove = (e) => {
-    if (!start) return
-    const rect = imgRef.current.getBoundingClientRect()
-    const x2 = Math.max(0, Math.min(e.clientX - rect.left, rect.width))
-    const y2 = Math.max(0, Math.min(e.clientY - rect.top, rect.height))
-    setSel({ x: Math.min(start.x, x2), y: Math.min(start.y, y2), w: Math.abs(x2 - start.x), h: Math.abs(y2 - start.y) })
-  }
-  const onUp = () => setStart(null)
-
-  const apply = () => {
-    const el = imgRef.current
-    if (!sel || sel.w < 5 || sel.h < 5) {
-      onApply(null) // no selection → use full image (auto-trim still runs)
-      return
-    }
-    const sx = natural.w / el.clientWidth
-    const sy = natural.h / el.clientHeight
-    onApply({ x: sel.x * sx, y: sel.y * sy, w: sel.w * sx, h: sel.h * sy })
-  }
-
-  return (
-    <div className="callout info" style={{ position: 'relative' }}>
-      <div className="field-hint" style={{ marginBottom: 6 }}>
-        Tracez un rectangle sur la zone à conserver, puis « Appliquer » (ou laissez vide pour l'image entière).
-      </div>
-      <div style={{ position: 'relative', display: 'inline-block', userSelect: 'none', maxWidth: '100%' }}>
-        <img
-          ref={imgRef}
-          src={src}
-          alt="À recadrer"
-          style={{ maxWidth: '100%', maxHeight: 240, display: 'block', cursor: 'crosshair' }}
-          onLoad={(e) => setNatural({ w: e.target.naturalWidth, h: e.target.naturalHeight })}
-          onMouseDown={onDown}
-          onMouseMove={onMove}
-          onMouseUp={onUp}
-          draggable={false}
-        />
-        {sel && (
-          <div
-            style={{
-              position: 'absolute',
-              left: sel.x, top: sel.y, width: sel.w, height: sel.h,
-              border: '2px solid #5b7f2f', background: 'rgba(91,127,47,0.15)', pointerEvents: 'none',
-            }}
-          />
-        )}
-      </div>
-      <div className="btn-row">
-        <button type="button" className="btn" onClick={apply}>Appliquer</button>
-        <button type="button" className="btn ghost" onClick={onCancel}>Annuler</button>
-      </div>
     </div>
   )
 }

@@ -13,15 +13,21 @@ prêt à imprimer** à partir des coordonnées d'une entreprise et de son logo.
 
 ## Fonctionnalités
 
-- **Mode unitaire** : formulaire + logo → aperçu en direct → téléchargement
-  (document complet fusionné, ou cadre / avenants séparés).
-- **Mode lot (CSV)** : import d'un CSV d'entreprises, validation par ligne,
-  association des logos par nom de fichier, export d'un **PDF fusionné** et/ou
-  d'un **ZIP de PDF individuels**. Un **modèle CSV** est téléchargeable.
+- **Saisie + aperçu en direct** : formulaire + logo → aperçu PDF en direct →
+  téléchargement (document complet fusionné, ou cadre / avenants séparés).
+- **Pré-remplissage automatique depuis un document RNE** (100 % local) :
+  déposez un PDF, une image/scan, un Word ou un Excel — le texte est extrait
+  (avec OCR si besoin), **seul le français est conservé** (les RNE bilingues
+  arabe/français sont gérés), et les champs (matricule / identifiant unique,
+  forme juridique, raison sociale, adresse, gérant·e·s) sont remplis pour
+  vérification.
+- **Mode mobile en 3 étapes** : 1) photographier le RNE (caméra), 2) recadrer le
+  logo directement sur la photo, 3) vérifier les données auto-remplies et générer.
 - **Intake logo** : PNG / JPG / JFIF / WEBP + captures collées (Ctrl+V),
-  rognage automatique des bords, recadrage manuel, mise à l'échelle.
+  rognage automatique des bords, recadrage tactile, mise à l'échelle.
 - **Validation** du matricule fiscal / RNE (`7 chiffres + lettre / code /
   catégorie / établissement`, ex. `1337837/P/A/M/000`).
+- **Gérants multiples** (co-gérants) avec accord grammatical automatique.
 - **Entreprises enregistrées** : sauvegarde / rechargement via `localStorage`.
 
 ## Pile technique
