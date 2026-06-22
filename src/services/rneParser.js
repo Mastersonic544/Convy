@@ -82,32 +82,51 @@ function toCivilite(token) {
 // Reject candidate "names" that are really address fragments or boilerplate.
 const NOT_A_NAME = /\b(zone|rue|avenue|av|immeuble|industrielle|poudri|sfax|tunis|tunisie|soci[ée]t[ée]|matricule|fiscal|adresse|si[èe]ge|boulevard|cit[ée]|route|appartement|bloc|étage|étg|gouvernorat|registre|national|entreprises?)\b/i
 
+// Stop a candidate name at these words (labels / connectors that aren't names).
+const NAME_STOP = /^(co|g[ée]rant|g[ée]rante|gerant|gerante|repr[ée]sentant|l[ée]gal|dirigeant|mandataire|social|associ[ée]|unique|statutaire|et|de|la|le|du|des|the)$/i
+
 function findGerants(text, lines) {
   const gerants = []
   const seen = new Set()
-  const labelRe = /(?:co-?)?g[ée]rant(?:e)?(?:\s+(?:unique|associ[ée]e?|statutaire))?|repr[ée]sentant\s+l[ée]gal|dirigeant/i
+  const labelRe = /(?:co-?\s*)?g[ée]rant(?:e)?(?:\s+(?:unique|associ[ée]e?|statutaire))?|repr[ée]sentant(?:\s+l[ée]gal)?|dirigeant|mandataire\s+social/i
 
   for (let i = 0; i < lines.length; i++) {
-    if (!labelRe.test(lines[i])) continue
-    // Search this line (after the label) and the next two lines for a name.
-    const chunk = [lines[i].replace(labelRe, ' '), lines[i + 1] || '', lines[i + 2] || ''].join(' ')
-    const civMatch = CIV_RE.exec(chunk)
+    const m = labelRe.exec(lines[i])
+    if (!m) continue
+
+    // Prefer the value on the SAME line after the label; fall back to next line.
+    let after = lines[i].slice(m.index + m[0].length).replace(/^[\s:：.\-–]+/, '')
+    if (!/[A-Za-zÀ-ÿ]{2,}/.test(after) && lines[i + 1]) after = lines[i + 1]
+
     let civilite = 'M.'
-    let rest = chunk
-    if (civMatch) {
-      civilite = toCivilite(civMatch[0])
-      rest = chunk.slice(civMatch.index + civMatch[0].length)
-    }
-    // A name = 2–4 capitalised words (letters, accents, hyphens, apostrophes).
-    const nameRe = /([A-ZÀ-Ý][A-Za-zÀ-ÿ'’\-]+(?:\s+[A-ZÀ-Ý][A-Za-zÀ-ÿ'’\-]+){1,3})/
-    const nm = nameRe.exec(rest)
-    if (nm) {
-      const nom = nm[1].replace(/\s+/g, ' ').trim()
-      const key = nom.toLowerCase()
-      if (!seen.has(key) && nom.length >= 4 && !NOT_A_NAME.test(nom)) {
-        seen.add(key)
-        gerants.push({ civilite, nom })
+    const civ = CIV_RE.exec(after)
+    if (civ && civ.index <= 2) {
+      civilite = toCivilite(civ[1])
+      after = after.slice(civ.index + civ[0].length)
+    } else {
+      const anyCiv = CIV_RE.exec(after)
+      if (anyCiv) {
+        civilite = toCivilite(anyCiv[1])
+        after = after.slice(anyCiv.index + anyCiv[0].length)
       }
+    }
+
+    // Build the name from leading capitalised tokens; stop at lowercase / labels.
+    const nameTokens = []
+    for (const raw of after.trim().split(/\s+/)) {
+      const word = raw.replace(/[^A-Za-zÀ-ÿ'’\-]/g, '')
+      if (!word) { if (nameTokens.length) break; else continue }
+      if (!/^[A-ZÀ-Ý]/.test(word)) break // names are capitalised
+      if (NAME_STOP.test(word) || NOT_A_NAME.test(word)) break
+      nameTokens.push(word)
+      if (nameTokens.length >= 4) break
+    }
+
+    const nom = nameTokens.join(' ').trim()
+    const key = nom.toLowerCase()
+    if (nom.length >= 4 && !seen.has(key) && !NOT_A_NAME.test(nom)) {
+      seen.add(key)
+      gerants.push({ civilite, nom })
     }
   }
   return gerants

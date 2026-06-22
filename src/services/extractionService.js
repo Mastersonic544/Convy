@@ -10,7 +10,31 @@
 // its WASM/lang assets once and caches them in the browser).
 // ─────────────────────────────────────────────────────────────────────────────
 
-const OCR_LANG = 'fra'
+// RNE extracts are bilingual: recognise BOTH scripts so Arabic is read as Arabic
+// (not mangled into fake Latin), then strip Arabic and keep only the French text.
+const OCR_LANG = 'fra+ara'
+
+// Unicode ranges for Arabic script + bidi control marks (built via escapes so the
+// source stays pure-ASCII): Arabic, Supplement, Extended-A, Presentation Forms A/B.
+const ARABIC_RE = new RegExp('[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]', 'g')
+const BIDI_RE = new RegExp('[\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]', 'g')
+
+// Keep only the French/Latin content: remove Arabic + bidi marks, drop lines that
+// have no Latin letters, collapse whitespace. Latin digits & matricules are kept.
+export function frenchOnly(raw) {
+  const stripped = (raw || '').replace(ARABIC_RE, ' ').replace(BIDI_RE, '')
+  const lines = stripped
+    .split(/\r?\n/)
+    .map((l) => l.replace(/[ \t]{2,}/g, ' ').replace(/\s+([,;.:])/g, '$1').trim())
+    .filter((l) => {
+      if (!l) return false
+      const latin = (l.match(/[A-Za-zÀ-ÿ]/g) || []).length
+      const digits = (l.match(/\d/g) || []).length
+      // keep lines with real French words, or numeric lines (matricule, dates…)
+      return latin >= 2 || (digits >= 3 && latin >= 1)
+    })
+  return lines.join('\n')
+}
 
 function ext(file) {
   const m = /\.([a-z0-9]+)$/i.exec(file.name || '')
@@ -30,27 +54,34 @@ export function describeKind(file) {
 }
 
 // Main entry. onProgress({stage, pct}) is optional.
-export async function extractText(file, onProgress = () => {}) {
+// `keepFrench` (default true) strips Arabic and keeps only the French text.
+export async function extractText(file, onProgress = () => {}, keepFrench = true) {
   const kind = describeKind(file)
+  let raw
   switch (kind) {
     case 'text':
       onProgress({ stage: 'Lecture du texte', pct: 50 })
-      return stripMarkup(await file.text(), ext(file))
+      raw = stripMarkup(await file.text(), ext(file))
+      break
     case 'pdf':
-      return extractPdf(file, onProgress)
+      raw = await extractPdf(file, onProgress)
+      break
     case 'docx':
-      return extractDocx(file, onProgress)
+      raw = await extractDocx(file, onProgress)
+      break
     case 'excel':
-      return extractExcel(file, onProgress)
+      raw = await extractExcel(file, onProgress)
+      break
     case 'image':
-      return ocr(file, onProgress)
+      raw = await ocr(file, onProgress)
+      break
     case 'doc-legacy':
       throw new Error('Les anciens fichiers .doc ne sont pas supportés — convertissez en .docx ou PDF.')
     default:
-      // Last resort: try to read as text.
       onProgress({ stage: 'Lecture brute', pct: 50 })
-      return await file.text()
+      raw = await file.text()
   }
+  return keepFrench ? frenchOnly(raw) : raw
 }
 
 function stripMarkup(text, e) {
@@ -141,6 +172,7 @@ async function ocr(file, onProgress) {
     },
   })
   try {
+    await worker.setParameters({ preserve_interword_spaces: '1' })
     const { data } = await worker.recognize(file)
     return data.text || ''
   } finally {
