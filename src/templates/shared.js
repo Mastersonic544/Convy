@@ -117,6 +117,38 @@ export function avenantHeader({ sineLogo, clientLogo, subtitle }) {
   }
 }
 
+// Static (in-flow) version of the avenant header — used when concatenating
+// several documents into one merged PDF (no per-page repetition / page number).
+export function avenantHeaderBlock({ sineLogo, clientLogo, subtitle }) {
+  const left = clientLogo
+    ? { image: clientLogo, fit: [55, 55], width: 60, alignment: 'center' }
+    : { text: '', width: 60 }
+  const right = sineLogo
+    ? { image: sineLogo, fit: [95, 55], width: 100, alignment: 'center' }
+    : { text: '', width: 100 }
+  return {
+    stack: [
+      {
+        columns: [
+          left,
+          {
+            width: '*',
+            stack: [
+              { text: 'Avenant à la Convention-cadre', bold: true, fontSize: 15, color: COLORS.ink, alignment: 'center' },
+              { text: 'de prestation de services en Gestion des Déchets', fontSize: 9, color: COLORS.gray, bold: true, alignment: 'center' },
+              { text: subtitle, fontSize: 9, bold: true, decoration: 'underline', color: COLORS.ink, alignment: 'center', margin: [0, 1, 0, 0] },
+            ],
+          },
+          right,
+        ],
+        columnGap: 8,
+      },
+      { canvas: [{ type: 'line', x1: 0, y1: 6, x2: 515, y2: 6, lineWidth: 2, lineColor: COLORS.green }], margin: [0, 2, 0, 8] },
+    ],
+    margin: [0, 0, 0, 4],
+  }
+}
+
 export const baseStyles = {
   body: { fontSize: 10.5, alignment: 'justify', lineHeight: 1.2, color: COLORS.ink, margin: [0, 0, 0, 8] },
 }

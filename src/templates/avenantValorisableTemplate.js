@@ -5,7 +5,7 @@
 // selection (chosen option + validity period).
 // ─────────────────────────────────────────────────────────────────────────────
 import { sineConfig } from '../data/sineConfig.js'
-import { COLORS, PAGE_SIZE, p, headingPlain, bullets, footerBar, avenantHeader, baseStyles, defaultStyle } from './shared.js'
+import { COLORS, PAGE_SIZE, p, headingPlain, bullets, footerBar, avenantHeader, avenantHeaderBlock, baseStyles, defaultStyle } from './shared.js'
 import { partiesBlock, entreeEnVigueur, signatureBlock, checkBox } from './avenantCommon.js'
 
 const cfg = sineConfig.valorisable
@@ -181,4 +181,13 @@ export function buildAvenantValorisable(company, assets = {}) {
       ...signatureBlock(company),
     ],
   }
+}
+
+// In-flow content (for the merged/combined PDF): static header band + body.
+export function avenantValorisableFlowing(company, assets = {}) {
+  const def = buildAvenantValorisable(company, assets)
+  return [
+    avenantHeaderBlock({ sineLogo: assets.sineLogo, clientLogo: assets.clientLogo, subtitle: cfg.titreDocument }),
+    ...def.content,
+  ]
 }

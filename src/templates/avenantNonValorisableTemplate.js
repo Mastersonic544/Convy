@@ -4,7 +4,7 @@
 // Interpolated: client identity, gérant, dates, logos, and the Art. 9 tarif/voyage.
 // ─────────────────────────────────────────────────────────────────────────────
 import { sineConfig } from '../data/sineConfig.js'
-import { COLORS, PAGE_SIZE, p, headingPlain, bullets, footerBar, avenantHeader, baseStyles, defaultStyle } from './shared.js'
+import { COLORS, PAGE_SIZE, p, headingPlain, bullets, footerBar, avenantHeader, avenantHeaderBlock, baseStyles, defaultStyle } from './shared.js'
 import { partiesBlock, entreeEnVigueur, signatureBlock } from './avenantCommon.js'
 
 const cfg = sineConfig.nonValorisable
@@ -106,4 +106,13 @@ export function buildAvenantNonValorisable(company, assets = {}) {
       ...signatureBlock(company),
     ],
   }
+}
+
+// In-flow content (for the merged/combined PDF): static header band + body.
+export function avenantNonValorisableFlowing(company, assets = {}) {
+  const def = buildAvenantNonValorisable(company, assets)
+  return [
+    avenantHeaderBlock({ sineLogo: assets.sineLogo, clientLogo: assets.clientLogo, subtitle: cfg.titreDocument }),
+    ...def.content,
+  ]
 }

@@ -217,6 +217,24 @@ export function buildCadre(company, assets = {}) {
     },
   ]
 
+  const content = [
+    ...cover,
+    ...preambule,
+    ...art1,
+    ...art2,
+    ...art3,
+    ...art4,
+    ...art5,
+    ...art6,
+    ...art7,
+    ...art8,
+    ...art9,
+    ...art10,
+    ...art11,
+    ...art12,
+    ...signature,
+  ]
+
   return {
     pageSize: PAGE_SIZE,
     pageMargins: [40, 40, 40, 50],
@@ -224,22 +242,11 @@ export function buildCadre(company, assets = {}) {
     footer: footerBar(DOC_TITLE),
     defaultStyle,
     styles: baseStyles,
-    content: [
-      ...cover,
-      ...preambule,
-      ...art1,
-      ...art2,
-      ...art3,
-      ...art4,
-      ...art5,
-      ...art6,
-      ...art7,
-      ...art8,
-      ...art9,
-      ...art10,
-      ...art11,
-      ...art12,
-      ...signature,
-    ],
+    content,
   }
+}
+
+// In-flow content (for the merged/combined PDF).
+export function cadreFlowing(company, assets = {}) {
+  return buildCadre(company, assets).content
 }
