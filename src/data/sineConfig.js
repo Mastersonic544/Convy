@@ -138,8 +138,7 @@ export function makeDefaultCompany() {
     formeJuridique: 'SARL',
     matriculeFiscal: '',
     adresse: '',
-    civiliteGerant: 'M.',
-    nomGerant: '',
+    gerants: [{ civilite: 'M.', nom: '' }],
     dateConventionCadre: today,
     dateSignature: today,
     logo: null, // PNG dataURL
@@ -150,6 +149,19 @@ export function makeDefaultCompany() {
     // Avenant non-valorisable — Art. 9 selections
     tarifVoyage: sineConfig.nonValorisable.tarifVoyageDefaut,
   }
+}
+
+// Returns the editable gérant list, migrating legacy single-gérant data
+// (civiliteGerant/nomGerant) from older saved companies / CSV imports.
+export function normalizeGerants(company) {
+  if (Array.isArray(company.gerants) && company.gerants.length) return company.gerants
+  if (company.nomGerant) return [{ civilite: company.civiliteGerant || 'M.', nom: company.nomGerant }]
+  return [{ civilite: 'M.', nom: '' }]
+}
+
+// Gérants with a non-empty name, for document interpolation.
+export function gerantsForDoc(company) {
+  return normalizeGerants(company).filter((g) => (g.nom || '').trim())
 }
 
 export function todayISO() {

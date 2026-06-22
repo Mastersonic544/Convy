@@ -1,7 +1,7 @@
 // Shared interpolated blocks for both avenants (parties, reference line,
 // entrée-en-vigueur, signature). Verbatim wording from the sample avenants; only
 // §3 fields are interpolated.
-import { sineConfig, formatDateFR } from '../data/sineConfig.js'
+import { sineConfig, formatDateFR, gerantsForDoc } from '../data/sineConfig.js'
 import { COLORS, p, headingPlain } from './shared.js'
 
 function organismeDesignation(company) {
@@ -11,11 +11,19 @@ function organismeDesignation(company) {
 }
 
 function gerantClause(company) {
-  // M. → "son Gérant" ; Mme → "sa Gérante"
-  const fem = (company.civiliteGerant || '').toLowerCase().startsWith('mme')
-  const role = fem ? 'sa Gérante' : 'son Gérant'
-  const civ = company.civiliteGerant || 'M.'
-  return `représentée par ${role}, ${civ} ${company.nomGerant || ''}`
+  const gerants = gerantsForDoc(company)
+  if (gerants.length === 0) return 'représentée par son Gérant'
+  const names = gerants.map((g) => `${g.civilite || 'M.'} ${g.nom}`.trim())
+  if (gerants.length === 1) {
+    // M. → "son Gérant" ; Mme → "sa Gérante"
+    const fem = (gerants[0].civilite || '').toLowerCase().startsWith('mme')
+    const role = fem ? 'sa Gérante' : 'son Gérant'
+    return `représentée par ${role}, ${names[0]}`
+  }
+  // Plural: "représentée par ses gérants, M. X et Mme Y" (Oxford-style "et" before last).
+  const last = names[names.length - 1]
+  const head = names.slice(0, -1).join(', ')
+  return `représentée par ses gérants, ${head} et ${last}`
 }
 
 export function partiesBlock(company) {

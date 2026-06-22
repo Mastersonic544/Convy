@@ -6,6 +6,8 @@
 // blocking errors; format issues produce non-blocking warnings.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { gerantsForDoc } from '../data/sineConfig.js'
+
 // 7 digits, control letter, code letter, category letter, 3-char establishment.
 const MF_STRICT = /^\d{7}\/[A-Za-z]\/[A-Za-z]\/[A-Za-z]\/[A-Za-z0-9]{3}$/
 
@@ -42,7 +44,6 @@ const REQUIRED_FIELDS = [
   ['raisonSociale', 'Raison sociale'],
   ['matriculeFiscal', 'Matricule fiscal / RNE'],
   ['adresse', 'Adresse'],
-  ['nomGerant', 'Nom du gérant'],
   ['dateConventionCadre', 'Date de la convention-cadre'],
   ['dateSignature', 'Date de signature'],
 ]
@@ -57,6 +58,8 @@ export function validateCompany(company) {
   for (const [field, label] of REQUIRED_FIELDS) {
     if (!String(c[field] || '').trim()) errors[field] = `${label} requis.`
   }
+
+  if (gerantsForDoc(c).length === 0) errors.gerants = 'Au moins un gérant (nom) requis.'
 
   if (String(c.matriculeFiscal || '').trim()) {
     const mf = validateMatriculeFiscal(c.matriculeFiscal)

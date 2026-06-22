@@ -67,11 +67,10 @@ export function rowToCompany(row) {
   if (get('formeJuridique')) c.formeJuridique = get('formeJuridique')
   if (get('matriculeFiscal')) c.matriculeFiscal = get('matriculeFiscal')
   if (get('adresse')) c.adresse = get('adresse')
-  if (get('civiliteGerant')) {
-    const civ = get('civiliteGerant').toLowerCase()
-    c.civiliteGerant = civ.startsWith('mme') ? 'Mme' : 'M.'
+  if (get('nomGerant')) {
+    const civ = get('civiliteGerant').toLowerCase().startsWith('mme') ? 'Mme' : 'M.'
+    c.gerants = [{ civilite: civ, nom: get('nomGerant') }]
   }
-  if (get('nomGerant')) c.nomGerant = get('nomGerant')
   if (get('dateConventionCadre')) c.dateConventionCadre = normalizeDate(get('dateConventionCadre'))
   if (get('dateSignature')) c.dateSignature = normalizeDate(get('dateSignature'))
   c.avenants = parseAvenants(get('avenants'))

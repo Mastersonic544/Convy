@@ -1,5 +1,6 @@
 import LogoUploader from './LogoUploader.jsx'
 import AvenantOptions from './AvenantOptions.jsx'
+import { normalizeGerants } from '../data/sineConfig.js'
 
 // Single-mode company form. Props:
 //   company, onField(patch), validation {errors,warnings}, onSave?, onReset?
@@ -7,6 +8,12 @@ export default function CompanyForm({ company, onField, validation, onSave, onRe
   const errors = validation?.errors || {}
   const warnings = validation?.warnings || {}
   const set = (field) => (e) => onField({ [field]: e.target.value })
+
+  const gerants = normalizeGerants(company)
+  const updateGerant = (i, patch) =>
+    onField({ gerants: gerants.map((g, idx) => (idx === i ? { ...g, ...patch } : g)) })
+  const addGerant = () => onField({ gerants: [...gerants, { civilite: 'M.', nom: '' }] })
+  const removeGerant = (i) => onField({ gerants: gerants.filter((_, idx) => idx !== i) })
 
   return (
     <div>
@@ -35,20 +42,41 @@ export default function CompanyForm({ company, onField, validation, onSave, onRe
       <textarea rows={2} value={company.adresse} onChange={set('adresse')} placeholder="Z.I Poudrière 2, Rue les Éponges P2S3, 3002 Sfax, Tunisie" />
       {errors.adresse && <div className="field-error">{errors.adresse}</div>}
 
-      <div className="row">
-        <div>
-          <label>Civilité du gérant</label>
-          <select value={company.civiliteGerant} onChange={set('civiliteGerant')}>
+      <label>Gérant(s) *</label>
+      {gerants.map((g, i) => (
+        <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
+          <select
+            value={g.civilite}
+            onChange={(e) => updateGerant(i, { civilite: e.target.value })}
+            style={{ width: 80, flex: '0 0 auto' }}
+          >
             <option value="M.">M.</option>
             <option value="Mme">Mme</option>
           </select>
+          <input
+            type="text"
+            value={g.nom}
+            onChange={(e) => updateGerant(i, { nom: e.target.value })}
+            placeholder="Ahmad HADRICH"
+            style={{ flex: 1 }}
+          />
+          {gerants.length > 1 && (
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => removeGerant(i)}
+              title="Retirer ce gérant"
+              style={{ flex: '0 0 auto', padding: '8px 12px' }}
+            >
+              −
+            </button>
+          )}
         </div>
-        <div>
-          <label>Nom du gérant *</label>
-          <input type="text" value={company.nomGerant} onChange={set('nomGerant')} placeholder="Ahmad HADRICH" />
-          {errors.nomGerant && <div className="field-error">{errors.nomGerant}</div>}
-        </div>
-      </div>
+      ))}
+      {errors.gerants && <div className="field-error">{errors.gerants}</div>}
+      <button type="button" className="btn secondary" onClick={addGerant} style={{ marginTop: 2 }}>
+        + Ajouter un gérant
+      </button>
 
       <div className="row">
         <div>
