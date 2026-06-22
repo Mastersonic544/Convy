@@ -7,8 +7,10 @@ import { parseRneText } from '../services/rneParser.js'
 
 export async function importDocument(file, onProgress) {
   const kind = describeKind(file)
-  const text = await extractText(file, onProgress)
-  const { fields, found } = parseRneText(text)
+  // Keep Arabic in the raw text so director names can be transliterated; the
+  // parser returns the French-only projection as `text` for display.
+  const raw = await extractText(file, onProgress, false)
+  const { fields, found, text } = parseRneText(raw)
   return { kind, text, fields, found }
 }
 

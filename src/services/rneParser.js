@@ -19,7 +19,54 @@ const FORME_PATTERNS = [
   ['SA', /\bS\.?\s?A\.?\b/i],
 ]
 
+import { frenchOnly } from './extractionService.js'
+import { transliterateArabicName, arabicGender } from './arabicTranslit.js'
+
 const clean = (s) => (s || '').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim()
+
+const ARABIC = /[؀-ۿ]/
+const NATIONALITY = /تونسي[ةه]?|جنسية/
+
+// Extract director names from the (Arabic-only) DIRECTION section and transliterate
+// them to French. Skips the COMMISSAIRE AUX COMPTES block.
+function findArabicDirectors(raw) {
+  const lines = (raw || '').split('\n')
+  let start = -1
+  let end = lines.length
+  for (let i = 0; i < lines.length; i++) {
+    if (/RELATIVES A LA DIRECTION|الادارة|الإدارة/i.test(lines[i])) { start = i; continue }
+    if (start >= 0 && /COMMISSAIRE|مراقب/i.test(lines[i])) { end = i; break }
+  }
+  if (start < 0) return []
+
+  const out = []
+  const seen = new Set()
+  for (let i = start + 1; i < end; i++) {
+    const line = lines[i]
+    if (!ARABIC.test(line)) continue
+    if (/NOM ET|QUALIT|NATIONALIT|الصفة|الجنسية|الاسم|اللقب/i.test(line)) continue // header row
+
+    let nameAr = null
+    const parts = line.split(NATIONALITY)
+    if (parts.length > 1) {
+      nameAr = parts[parts.length - 1] // name column sits after nationality (x-order)
+    } else {
+      const tail = line.match(/[؀-ۿ]+(?:\s+[؀-ۿ]+){1,3}\s*$/)
+      nameAr = tail ? tail[0] : null
+    }
+    if (!nameAr) continue
+    nameAr = nameAr.replace(/[^؀-ۿ\s]/g, ' ').replace(/\s+/g, ' ').trim()
+    if (nameAr.split(' ').length < 2) continue // need at least first + last name
+
+    const nom = transliterateArabicName(nameAr)
+    const key = nom.toLowerCase()
+    if (nom && nom.length >= 4 && !seen.has(key)) {
+      seen.add(key)
+      out.push({ civilite: arabicGender(nameAr), nom })
+    }
+  }
+  return out
+}
 
 // Matricule fiscal: 7 digits + 3 letters + 3 digits, tolerant of OCR spacing and
 // separators (/ \ | - .). e.g. "1337837 / P / A / M / 000".
@@ -141,8 +188,11 @@ function findGerants(text, lines) {
 }
 
 // Returns { fields: {...}, found: [labels], text } — only confidently found keys.
+// `rawText` may contain Arabic (kept for director-name transliteration); French
+// fields are parsed from the French-only projection.
 export function parseRneText(rawText) {
-  const text = clean(rawText)
+  const french = frenchOnly(rawText)
+  const text = clean(french)
   const lines = text.split('\n').map((l) => l.trim()).filter(Boolean)
   const fields = {}
   const found = []
@@ -178,7 +228,10 @@ export function parseRneText(rawText) {
     found.push('Adresse')
   }
 
-  const gerants = findGerants(text, lines)
+  // Director names are usually Arabic-only → transliterate them. Fall back to any
+  // French/Latin names present.
+  let gerants = findArabicDirectors(rawText)
+  if (!gerants.length) gerants = findGerants(text, lines)
   if (gerants.length) {
     fields.gerants = gerants
     found.push(`Gérant${gerants.length > 1 ? 's' : ''} (${gerants.length})`)
