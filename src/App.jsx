@@ -1,10 +1,17 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import BatchPanel from './components/BatchPanel.jsx'
 import CompanyForm from './components/CompanyForm.jsx'
 import DocumentPreview from './components/DocumentPreview.jsx'
+import SavedCompanies from './components/SavedCompanies.jsx'
+import { createCompany, validate } from './controllers/conventionController.js'
 
 export default function App() {
   const [tab, setTab] = useState('single')
+  const [company, setCompany] = useState(() => createCompany())
+
+  const onField = (patch) => setCompany((c) => ({ ...c, ...patch }))
+  const reset = () => setCompany(createCompany())
+  const validation = useMemo(() => validate(company), [company])
 
   return (
     <div>
@@ -25,13 +32,24 @@ export default function App() {
 
       {tab === 'single' ? (
         <div className="layout">
-          <div className="panel">
-            <h2>Informations de l'entreprise</h2>
-            <CompanyForm />
+          <div>
+            <div className="panel">
+              <h2>Informations de l'entreprise</h2>
+              <CompanyForm
+                company={company}
+                onField={onField}
+                validation={validation}
+                onReset={reset}
+              />
+            </div>
+            <div className="panel" style={{ marginTop: 20 }}>
+              <h2>Entreprises enregistrées</h2>
+              <SavedCompanies company={company} onLoad={setCompany} />
+            </div>
           </div>
           <div className="panel">
-            <h2>Aperçu</h2>
-            <DocumentPreview />
+            <h2>Aperçu &amp; téléchargement</h2>
+            <DocumentPreview company={company} validation={validation} />
           </div>
         </div>
       ) : (

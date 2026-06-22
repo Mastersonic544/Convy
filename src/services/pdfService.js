@@ -69,7 +69,7 @@ export function selectedTypes(company) {
   return types
 }
 
-const TYPE_LABEL = {
+export const TYPE_LABEL = {
   cadre: 'Convention-cadre',
   valorisable: 'Avenant valorisable',
   nonValorisable: 'Avenant non-valorisable (DAOM)',
