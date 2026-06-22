@@ -18,7 +18,7 @@ export const sineConfig = {
     civiliteGerant: 'Mme',
     nomGerant: 'Hanen LOUATI',
     slogan: '« SINE, votre partenaire écologique »',
-    logoPath: '/sine-logo.svg',
+    logoPath: '/sine-logo.png',
   },
 
   // Lieu de signature (en-tête "Fait à …").
@@ -35,30 +35,65 @@ export const sineConfig = {
     titreDocument: 'POUR LA GESTION DES DECHETS RECYCLABLES',
     periodeValiditeDefaut: '12 mois',
     optionChoisieDefaut: 1,
+    // `texte` = plain string (used by the UI). `runs` = pdfmake rich-text with the
+    // exact bold/underline emphasis of the source table (used by the PDF). Same words.
     options: [
       {
         id: 1,
         titre: 'Collecte gratuite',
         texte:
           'SINE prend en charge sans facturation la collecte et la valorisation (transport assuré par la société depuis les locaux de l’organisme) si les volumes annuels dans le gouvernorat de Sfax dépassent un seuil défini par ≥ 5 tonnes/an (avec une quantité minimale par voyage de 500 kg)',
+        runs: [
+          { text: 'Collecte gratuite : ', bold: true },
+          'SINE prend en charge ',
+          { text: 'sans facturation la collecte et la valorisation', bold: true },
+          ' ',
+          { text: '(transport assuré par la société depuis les locaux de l’organisme)', decoration: 'underline' },
+          ' si les volumes annuels dans le gouvernorat de Sfax dépassent un seuil défini par ',
+          { text: '≥ 5 tonnes/an', bold: true },
+          ' (avec une quantité minimale par voyage de ',
+          { text: '500 kg', bold: true },
+          ')',
+        ],
       },
       {
         id: 2,
         titre: 'Collecte gratuite',
         texte:
           'SINE prend en charge sans facturation la valorisation (transport assuré par l’organisme vers les locaux de la société)',
+        runs: [
+          { text: 'Collecte gratuite : ', bold: true },
+          'SINE prend en charge ',
+          { text: 'sans facturation la valorisation', bold: true },
+          ' ',
+          { text: '(transport assuré par l’organisme vers les locaux de la société)', decoration: 'underline' },
+        ],
       },
       {
         id: 3,
         titre: 'Collecte financée par SINE',
         texte:
           'Pour des volumes importants ≥ 10 tonnes/an, SINE peut proposer une prime de valorisation, c’est-à-dire un montant reversé au Client par tonne collectée.',
+        runs: [
+          { text: 'Collecte financée par SINE : ', bold: true },
+          'Pour des volumes importants ',
+          { text: '≥ 10 tonnes/an', bold: true },
+          ', SINE peut proposer ',
+          { text: 'une prime de valorisation', bold: true },
+          ', c’est-à-dire un montant reversé au Client par tonne collectée.',
+        ],
       },
       {
         id: 4,
         titre: 'Facturation au Client',
         texte:
           'Pour des volumes < 5 tonnes/an, le Client règle un tarif unitaire de 180 DT HTVA par voyage (700 kg) dans le gouvernorat de Sfax, selon planning établi.',
+        runs: [
+          { text: 'Facturation au Client : ', bold: true },
+          'Pour des volumes ',
+          { text: '< 5 tonnes/an', bold: true },
+          ', le Client règle un tarif unitaire de 180 DT HTVA par voyage (700 kg) dans le gouvernorat de Sfax, selon planning établi.',
+        ],
       },
     ],
     noteOptions:

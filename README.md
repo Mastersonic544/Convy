@@ -53,10 +53,34 @@ src/
 
 ### Logo SINE
 
-`public/sine-logo.svg` est une **reconstitution** de la marque SINE servant de
-substitut. Remplacez ce fichier par le logo officiel (SVG ou PNG) — si vous
-utilisez un autre nom/format, mettez à jour `sineConfig.prestataire.logoPath`
-dans `src/data/sineConfig.js`.
+`public/sine-logo.png` est le logo officiel SINE. Pour le remplacer, déposez le
+nouveau fichier et, si le nom/format change, mettez à jour
+`sineConfig.prestataire.logoPath` dans `src/data/sineConfig.js`.
+
+### Polices (fidélité au document source)
+
+Les documents sources ont été produits sous Word ; pour un rendu **identique au
+pixel près**, l'app embarque les polices d'origine (chargées depuis
+`public/fonts/` au moment de la génération) :
+
+- **Convention-cadre** : corps en **Verdana**, titres/intertitres en **Trebuchet MS**.
+- **Avenants** : corps en **Calibri**, titres en **Century Gothic**.
+
+Couleurs échantillonnées sur les PDF de référence : vert foncé `#385723`
+(titres, barres, pied de page), vert moyen `#538135` (slogan), vert pâle
+`#E2F0D9` (bandeaux). Si une police ne se charge pas, l'app retombe
+automatiquement sur **Roboto** (rendu dégradé mais fonctionnel).
+
+> ⚠️ **Licence des polices** : Verdana, Trebuchet MS, Calibri et Century Gothic
+> sont des polices Microsoft. Leur redistribution relève de la licence Microsoft
+> (adaptée à un usage interne/licencié SINE). Pour une diffusion publique,
+> remplacez-les par des polices à métriques compatibles ou obtenez une licence.
+
+### Vérification de fidélité
+
+`scripts/render.mjs` régénère les 3 documents (données MGS) via le moteur pdfmake
+côté Node, pour les comparer aux références de `/REFS`. Lancer : `node
+scripts/render.mjs` (sortie dans `scripts/_work/`, non versionnée).
 
 ## Démarrer en local
 

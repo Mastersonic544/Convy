@@ -4,7 +4,7 @@
 // Interpolated: client identity, gérant, dates, logos, and the Art. 9 tarif/voyage.
 // ─────────────────────────────────────────────────────────────────────────────
 import { sineConfig } from '../data/sineConfig.js'
-import { COLORS, PAGE_SIZE, p, headingPlain, bullets, footerBar, avenantHeader, avenantHeaderBlock, baseStyles, defaultStyle } from './shared.js'
+import { COLORS, PAGE_SIZE, p, headingPlain, bullets, footerBar, avenantHeader, avenantHeaderBlock, avenantStyles, avenantDefaultStyle } from './shared.js'
 import { partiesBlock, entreeEnVigueur, signatureBlock } from './avenantCommon.js'
 
 const cfg = sineConfig.nonValorisable
@@ -20,8 +20,8 @@ export function buildAvenantNonValorisable(company, assets = {}) {
     info: { title: `Avenant non-valorisable (DAOM) — ${company.raisonSociale || ''}`.trim() },
     header: avenantHeader({ sineLogo, clientLogo, subtitle: cfg.titreDocument }),
     footer: footerBar(DOC_TITLE),
-    defaultStyle,
-    styles: baseStyles,
+    defaultStyle: avenantDefaultStyle,
+    styles: avenantStyles,
     content: [
       ...partiesBlock(company),
 
@@ -85,23 +85,28 @@ export function buildAvenantNonValorisable(company, assets = {}) {
       p('Tout autre produit sera sujet de discussion et de négociation considérant les paramètres d’évaluations tel que Quantité, fréquence, propreté, triage …'),
       p(sineConfig.lieuPesage),
 
-      ...entreeEnVigueur(),
-
-      headingPlain('ARTICLE 9 – Modalités financières'),
-      p('En complément des dispositions sommaires de la Convention-cadre, cet avenant prévoit les options suivantes :'),
-      p('Les prix de la gestion des déchets inertes non dangereux et non valorisables objet de la présente convention sont fixés selon un accord commun entre les parties :'),
-      bullets([
-        { text: [{ text: 'Tarif : ', bold: false }, tarif, '.'] },
-        `Moyens affectés : ${cfg.moyensAffectes}`,
-        'Conditions :',
-      ]),
+      // Keep Art. 8 + Art. 9 together on one page, as in the source.
       {
-        ul: cfg.conditionsDefaut,
-        style: 'body',
-        margin: [20, 0, 0, 8],
-        type: 'dash',
+        unbreakable: true,
+        stack: [
+          ...entreeEnVigueur(),
+          headingPlain('ARTICLE 9 – Modalités financières'),
+          p('En complément des dispositions sommaires de la Convention-cadre, cet avenant prévoit les options suivantes :'),
+          p('Les prix de la gestion des déchets inertes non dangereux et non valorisables objet de la présente convention sont fixés selon un accord commun entre les parties :'),
+          bullets([
+            { text: ['Tarif : ', tarif, '.'] },
+            `Moyens affectés : ${cfg.moyensAffectes}`,
+            'Conditions :',
+          ]),
+          {
+            ul: cfg.conditionsDefaut,
+            style: 'body',
+            margin: [20, 0, 0, 8],
+            type: 'dash',
+          },
+          { text: cfg.noteFinanciere, margin: [0, 0, 0, 8], style: 'body' },
+        ],
       },
-      { text: cfg.noteFinanciere, margin: [0, 0, 0, 8], style: 'body' },
 
       ...signatureBlock(company),
     ],
@@ -112,7 +117,9 @@ export function buildAvenantNonValorisable(company, assets = {}) {
 export function avenantNonValorisableFlowing(company, assets = {}) {
   const def = buildAvenantNonValorisable(company, assets)
   return [
-    avenantHeaderBlock({ sineLogo: assets.sineLogo, clientLogo: assets.clientLogo, subtitle: cfg.titreDocument }),
-    ...def.content,
+    { font: 'Calibri', fontSize: 11, stack: [
+      avenantHeaderBlock({ sineLogo: assets.sineLogo, clientLogo: assets.clientLogo, subtitle: cfg.titreDocument }),
+      ...def.content,
+    ] },
   ]
 }

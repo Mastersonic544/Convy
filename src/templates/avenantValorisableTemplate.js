@@ -5,7 +5,7 @@
 // selection (chosen option + validity period).
 // ─────────────────────────────────────────────────────────────────────────────
 import { sineConfig } from '../data/sineConfig.js'
-import { COLORS, PAGE_SIZE, p, headingPlain, bullets, footerBar, avenantHeader, avenantHeaderBlock, baseStyles, defaultStyle } from './shared.js'
+import { COLORS, PAGE_SIZE, p, headingPlain, bullets, footerBar, avenantHeader, avenantHeaderBlock, avenantStyles, avenantDefaultStyle } from './shared.js'
 import { partiesBlock, entreeEnVigueur, signatureBlock, checkBox } from './avenantCommon.js'
 
 const cfg = sineConfig.valorisable
@@ -17,19 +17,22 @@ function art9Table(company) {
 
   const validationCell = (id) =>
     id === chosen
-      ? { stack: [{ ...checkBox(), alignment: 'center' }, { text: period, alignment: 'center', fontSize: 9, margin: [0, 4, 0, 0] }], margin: [0, 4, 0, 4] }
+      ? { stack: [{ ...checkBox(), alignment: 'center' }, { text: period, alignment: 'center', fontSize: 11, margin: [0, 6, 0, 0] }], margin: [0, 6, 0, 4] }
       : { text: '' }
 
   const modaliteCell = (opt) => ({
-    text: [{ text: `${opt.id}. ${opt.titre} : `, bold: true }, opt.texte],
-    fontSize: 9.5,
+    text: opt.runs
+      ? [{ text: `${opt.id}. `, bold: true }, ...opt.runs]
+      : [{ text: `${opt.id}. ${opt.titre} : `, bold: true }, opt.texte],
+    fontSize: 11,
+    lineHeight: 1.15,
     alignment: 'justify',
   })
 
   const body = [
     [
-      { text: 'Validation\n(avec période)*', bold: true, fillColor: COLORS.band },
-      { text: 'Modalités financières', bold: true, fillColor: COLORS.band },
+      { text: 'Validation\n(avec période)*', bold: true },
+      { text: 'Modalités financières', bold: true },
     ],
     ...cfg.options.map((opt) => [validationCell(opt.id), modaliteCell(opt)]),
   ]
@@ -37,14 +40,14 @@ function art9Table(company) {
   return {
     table: { headerRows: 1, widths: [95, '*'], body },
     layout: {
-      hLineWidth: () => 0.7,
-      vLineWidth: () => 0.7,
-      hLineColor: () => '#9aa886',
-      vLineColor: () => '#9aa886',
+      hLineWidth: () => 0.75,
+      vLineWidth: () => 0.75,
+      hLineColor: () => '#000000',
+      vLineColor: () => '#000000',
       paddingLeft: () => 6,
       paddingRight: () => 6,
-      paddingTop: () => 5,
-      paddingBottom: () => 5,
+      paddingTop: () => 6,
+      paddingBottom: () => 6,
     },
     margin: [0, 4, 0, 6],
   }
@@ -63,8 +66,8 @@ export function buildAvenantValorisable(company, assets = {}) {
     info: { title: `Avenant valorisable — ${company.raisonSociale || ''}`.trim() },
     header: avenantHeader({ sineLogo, clientLogo, subtitle: cfg.titreDocument }),
     footer: footerBar(DOC_TITLE),
-    defaultStyle,
-    styles: baseStyles,
+    defaultStyle: avenantDefaultStyle,
+    styles: avenantStyles,
     content: [
       ...partiesBlock(company),
 
@@ -171,12 +174,18 @@ export function buildAvenantValorisable(company, assets = {}) {
       p('Tout autre produit sera sujet de discussion et de négociation considérant les paramètres d’évaluations tel que Quantité, fréquence, propreté, triage …'),
       p(sineConfig.lieuPesage),
 
-      ...entreeEnVigueur(),
-
-      headingPlain('ARTICLE 9 – Modalités financières'),
-      p('En complément des dispositions sommaires de la Convention-cadre, cet avenant prévoit les options suivantes :'),
-      art9Table(company),
-      { text: cfg.noteOptions, italics: true, fontSize: 8.5, color: COLORS.gray, margin: [0, 0, 0, 8] },
+      // Keep Art. 8 + Art. 9 (incl. the financial table) together on one page,
+      // as in the source (avoids the table splitting across a page break).
+      {
+        unbreakable: true,
+        stack: [
+          ...entreeEnVigueur(),
+          headingPlain('ARTICLE 9 – Modalités financières'),
+          p('En complément des dispositions sommaires de la Convention-cadre, cet avenant prévoit les options suivantes :'),
+          art9Table(company),
+          { text: cfg.noteOptions, italics: true, fontSize: 8.5, color: COLORS.gray, margin: [0, 0, 0, 8] },
+        ],
+      },
 
       ...signatureBlock(company),
     ],
@@ -187,7 +196,9 @@ export function buildAvenantValorisable(company, assets = {}) {
 export function avenantValorisableFlowing(company, assets = {}) {
   const def = buildAvenantValorisable(company, assets)
   return [
-    avenantHeaderBlock({ sineLogo: assets.sineLogo, clientLogo: assets.clientLogo, subtitle: cfg.titreDocument }),
-    ...def.content,
+    { font: 'Calibri', fontSize: 11, stack: [
+      avenantHeaderBlock({ sineLogo: assets.sineLogo, clientLogo: assets.clientLogo, subtitle: cfg.titreDocument }),
+      ...def.content,
+    ] },
   ]
 }

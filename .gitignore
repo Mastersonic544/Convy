@@ -6,3 +6,6 @@ dist-ssr
 .DS_Store
 npm-debug.log*
 .vite
+
+# dev render harness output
+scripts/_work/

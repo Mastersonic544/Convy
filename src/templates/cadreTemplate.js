@@ -5,7 +5,7 @@
 // all article text are fixed.
 // ─────────────────────────────────────────────────────────────────────────────
 import { sineConfig, formatDateFR } from '../data/sineConfig.js'
-import { COLORS, PAGE_SIZE, p, heading, bullets, colorBar, footerBar, baseStyles, defaultStyle } from './shared.js'
+import { COLORS, PAGE_SIZE, p, heading, bullets, colorBar, footerBar, baseStyles, cadreDefaultStyle } from './shared.js'
 
 const DOC_TITLE = 'Convention- cadre de prestation de services en Gestion des Déchets'
 
@@ -29,10 +29,10 @@ export function buildCadre(company, assets = {}) {
             {
               border: [false, false, false, false],
               stack: [
-                { text: 'Convention- cadre', bold: true, fontSize: 26, color: COLORS.green },
-                { text: 'de prestation de services en', fontSize: 13, color: COLORS.ink, margin: [0, 2, 0, 0] },
-                { text: 'Gestion des Déchets', bold: true, fontSize: 26, color: COLORS.green },
-                { text: sineConfig.prestataire.slogan, italics: true, bold: true, fontSize: 16, color: COLORS.green, margin: [0, 8, 0, 0] },
+                { text: 'Convention- cadre', font: 'Trebuchet', bold: true, fontSize: 26, color: COLORS.green },
+                { text: 'de prestation de services en', font: 'Trebuchet', fontSize: 13, color: COLORS.ink, margin: [0, 2, 0, 0] },
+                { text: 'Gestion des Déchets', font: 'Trebuchet', bold: true, fontSize: 26, color: COLORS.green },
+                { text: sineConfig.prestataire.slogan, font: 'Trebuchet', italics: true, bold: true, fontSize: 16, color: COLORS.slogan, margin: [0, 8, 0, 0] },
               ],
             },
           ],
@@ -41,7 +41,7 @@ export function buildCadre(company, assets = {}) {
       layout: { fillColor: () => COLORS.band, defaultBorder: false, paddingLeft: () => 10, paddingRight: () => 10, paddingTop: () => 12, paddingBottom: () => 12 },
       margin: [0, 0, 0, 12],
     },
-    { text: 'Entre :', italics: true, bold: true, fontSize: 13, color: COLORS.ink, margin: [0, 0, 0, 8] },
+    { text: 'Entre :', font: 'Trebuchet', italics: true, bold: true, fontSize: 13, color: COLORS.ink, margin: [0, 0, 0, 8] },
     {
       columns: [
         {
@@ -240,7 +240,7 @@ export function buildCadre(company, assets = {}) {
     pageMargins: [40, 40, 40, 50],
     info: { title: `Convention-cadre — ${company.raisonSociale || ''}`.trim() },
     footer: footerBar(DOC_TITLE),
-    defaultStyle,
+    defaultStyle: cadreDefaultStyle,
     styles: baseStyles,
     content,
   }

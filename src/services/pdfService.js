@@ -5,8 +5,8 @@
 // logo asset.
 // ─────────────────────────────────────────────────────────────────────────────
 import pdfMake from 'pdfmake/build/pdfmake'
-import * as pdfFontsNs from 'pdfmake/build/vfs_fonts'
 import JSZip from 'jszip'
+import { ensureFonts } from './fontService.js'
 
 import { sineConfig, formatDateFR } from '../data/sineConfig.js'
 import { buildCadre, cadreFlowing } from '../templates/cadreTemplate.js'
@@ -14,19 +14,24 @@ import { buildAvenantValorisable, avenantValorisableFlowing } from '../templates
 import { buildAvenantNonValorisable, avenantNonValorisableFlowing } from '../templates/avenantNonValorisableTemplate.js'
 import { COLORS } from '../templates/shared.js'
 
-// ── pdfmake virtual font system (handle the various module shapes) ────────────
-const vfsModule = pdfFontsNs.default || pdfFontsNs
-pdfMake.vfs = (vfsModule.pdfMake && vfsModule.pdfMake.vfs) || vfsModule.vfs || pdfMake.vfs
-
-// ── SINE logo: rasterise the bundled SVG to a PNG dataURL once (cached) ───────
+// ── SINE logo: load the bundled logo to a PNG dataURL once (cached) ───────────
 let _sineLogoPromise = null
 function loadSineLogo() {
   if (_sineLogoPromise) return _sineLogoPromise
   _sineLogoPromise = (async () => {
     try {
-      const res = await fetch(sineConfig.prestataire.logoPath)
-      const svgText = await res.text()
-      return await svgToPng(svgText, 280, 120)
+      const path = sineConfig.prestataire.logoPath
+      const res = await fetch(path)
+      if (path.toLowerCase().endsWith('.svg')) {
+        return await svgToPng(await res.text(), 280, 120)
+      }
+      // Raster logo (PNG/JPG): return as dataURL directly.
+      const buf = await res.arrayBuffer()
+      const bytes = new Uint8Array(buf)
+      let bin = ''
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000))
+      const mime = path.toLowerCase().endsWith('.jpg') || path.toLowerCase().endsWith('.jpeg') ? 'image/jpeg' : 'image/png'
+      return `data:${mime};base64,${btoa(bin)}`
     } catch {
       return null // header simply renders without the logo
     }
@@ -113,7 +118,7 @@ function buildCombined(company, assets, types = selectedTypes(company)) {
     pageMargins: [40, 40, 40, 50],
     info: { title: `Convention SINE — ${company.raisonSociale || ''}`.trim() },
     footer: mergedFooter(`Convention & avenants — ${company.raisonSociale || ''}`.trim()),
-    defaultStyle: { font: 'Roboto', fontSize: 10.5, color: COLORS.ink },
+    defaultStyle: { font: 'Verdana', fontSize: 10, color: COLORS.ink },
     styles: { body: { fontSize: 10.5, alignment: 'justify', lineHeight: 1.2, color: COLORS.ink, margin: [0, 0, 0, 8] } },
     content,
   }
@@ -135,7 +140,8 @@ function mergedFooter(title) {
   })
 }
 
-function docToBlob(docDef) {
+async function docToBlob(docDef) {
+  await ensureFonts()
   return new Promise((resolve) => {
     pdfMake.createPdf(docDef).getBlob((blob) => resolve(blob))
   })
@@ -238,7 +244,7 @@ export async function generateBatch(companies, onProgress) {
     pageMargins: [40, 40, 40, 50],
     info: { title: `Conventions SINE — lot de ${companies.length}` },
     footer: mergedFooter('Conventions SINE — lot'),
-    defaultStyle: { font: 'Roboto', fontSize: 10.5, color: COLORS.ink },
+    defaultStyle: { font: 'Verdana', fontSize: 10, color: COLORS.ink },
     styles: { body: { fontSize: 10.5, alignment: 'justify', lineHeight: 1.2, color: COLORS.ink, margin: [0, 0, 0, 8] } },
     content: mergedContent,
   }

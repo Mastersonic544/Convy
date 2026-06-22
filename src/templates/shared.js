@@ -4,12 +4,15 @@
 // verbatim inside each template module.
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Palette sampled directly from the reference PDFs.
 export const COLORS = {
-  green: '#5b7f2f',
-  greenDark: '#41611f',
-  band: '#dde8cd', // pale-green article-heading band (cadre)
-  ink: '#2b2b2b',
+  green: '#385723', // SINE dark green: title text, top bar, footer bar
+  greenDark: '#385723',
+  slogan: '#538135', // medium green of the slogan line
+  band: '#E2F0D9', // pale-green title block + article-heading bands
+  ink: '#000000', // body + heading text (true black, as in the source)
   gray: '#595959',
+  rule: '#000000', // avenant header rule
 }
 
 // A4 page in points (pdfmake default unit).
@@ -20,10 +23,10 @@ export function p(text, opts = {}) {
   return { text, style: 'body', ...opts }
 }
 
-// Cadre article heading: bold text on a pale-green full-width band.
+// Cadre article heading: bold text on a pale-green full-width band (Trebuchet MS).
 export function heading(text) {
   return {
-    table: { widths: ['*'], body: [[{ text, bold: true, color: COLORS.ink, border: [false, false, false, false] }]] },
+    table: { widths: ['*'], body: [[{ text, bold: true, font: 'Trebuchet', color: COLORS.ink, border: [false, false, false, false] }]] },
     layout: {
       fillColor: () => COLORS.band,
       defaultBorder: false,
@@ -36,9 +39,9 @@ export function heading(text) {
   }
 }
 
-// Plain (avenant-style) article heading: bold, no band.
+// Plain (avenant-style) article heading: bold, no band (Century Gothic).
 export function headingPlain(text) {
-  return { text, bold: true, fontSize: 10.5, color: COLORS.ink, margin: [0, 12, 0, 5] }
+  return { text, bold: true, font: 'CenturyGothic', fontSize: 10, color: COLORS.ink, margin: [0, 12, 0, 5] }
 }
 
 export function bullets(items, opts = {}) {
@@ -98,10 +101,10 @@ export function avenantHeader({ sineLogo, clientLogo, subtitle }) {
             {
               width: '*',
               stack: [
-                { text: 'Avenant à la Convention-cadre', bold: true, fontSize: 15, color: COLORS.ink, alignment: 'center' },
-                { text: 'de prestation de services en Gestion des Déchets', fontSize: 9, color: COLORS.gray, bold: true, alignment: 'center' },
-                { text: subtitle, fontSize: 9, bold: true, decoration: 'underline', color: COLORS.ink, alignment: 'center', margin: [0, 1, 0, 0] },
-                { text: `Page ${currentPage}/${pageCount}`, fontSize: 9, bold: true, color: COLORS.gray, alignment: 'center', margin: [0, 2, 0, 0] },
+                { text: 'Avenant à la Convention-cadre', font: 'CenturyGothic', bold: true, fontSize: 15, color: COLORS.ink, alignment: 'center' },
+                { text: 'de prestation de services en Gestion des Déchets', font: 'CenturyGothic', fontSize: 9, color: COLORS.gray, bold: true, alignment: 'center' },
+                { text: subtitle, font: 'CenturyGothic', fontSize: 9, bold: true, decoration: 'underline', color: COLORS.ink, alignment: 'center', margin: [0, 1, 0, 0] },
+                { text: `Page ${currentPage}/${pageCount}`, font: 'CenturyGothic', fontSize: 9, bold: true, color: COLORS.gray, alignment: 'center', margin: [0, 2, 0, 0] },
               ],
             },
             right,
@@ -109,7 +112,7 @@ export function avenantHeader({ sineLogo, clientLogo, subtitle }) {
           columnGap: 8,
         },
         {
-          canvas: [{ type: 'line', x1: 0, y1: 6, x2: pageSize.width - 80, y2: 6, lineWidth: 2, lineColor: COLORS.green }],
+          canvas: [{ type: 'line', x1: 0, y1: 6, x2: pageSize.width - 80, y2: 6, lineWidth: 2.5, lineColor: COLORS.rule }],
           margin: [0, 2, 0, 0],
         },
       ],
@@ -143,14 +146,23 @@ export function avenantHeaderBlock({ sineLogo, clientLogo, subtitle }) {
         ],
         columnGap: 8,
       },
-      { canvas: [{ type: 'line', x1: 0, y1: 6, x2: 515, y2: 6, lineWidth: 2, lineColor: COLORS.green }], margin: [0, 2, 0, 8] },
+      { canvas: [{ type: 'line', x1: 0, y1: 6, x2: 515, y2: 6, lineWidth: 2.5, lineColor: COLORS.rule }], margin: [0, 2, 0, 8] },
     ],
     margin: [0, 0, 0, 4],
   }
 }
 
+// Cadre body (Verdana 10) and avenant body (Calibri 11) styles.
 export const baseStyles = {
-  body: { fontSize: 10.5, alignment: 'justify', lineHeight: 1.2, color: COLORS.ink, margin: [0, 0, 0, 8] },
+  body: { fontSize: 10, alignment: 'justify', lineHeight: 1.18, color: COLORS.ink, margin: [0, 0, 0, 8] },
+}
+export const avenantStyles = {
+  body: { fontSize: 11, alignment: 'justify', lineHeight: 1.3, color: COLORS.ink, margin: [0, 0, 0, 12] },
 }
 
+// Per-document defaults matching the source fonts.
+export const cadreDefaultStyle = { font: 'Verdana', fontSize: 10, color: COLORS.ink }
+export const avenantDefaultStyle = { font: 'Calibri', fontSize: 11, color: COLORS.ink }
+
+// Fallback (kept for safety / generic use).
 export const defaultStyle = { font: 'Roboto', fontSize: 10.5, color: COLORS.ink }
