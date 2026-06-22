@@ -1,42 +1,27 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// validationService — matricule fiscal / RNE format checks + required fields.
-// Format (Tunisian MF): 7 digits + control letter, then /code/category/establishment
-//   e.g. 1337837/P/A/M/000   →   1337837 P A M 000
-// Per R2: warn but do not hard-block on odd input. Truly required fields produce
-// blocking errors; format issues produce non-blocking warnings.
+// validationService — matricule fiscal / RNE identifier checks + required fields.
+// Accepts every legitimate Tunisian identifier form rather than forcing one shape:
+//   • classic matricule fiscal      e.g. 1337837/P/A/M/000
+//   • RNE « identifiant unique »     e.g. 0003836C
+//   • RNE registre number           e.g. B131681997
+//   • any other alphanumeric id (with / - . separators)
+// Per R2: never hard-block on format; only flag input that can't be an identifier.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { gerantsForDoc } from '../data/sineConfig.js'
 
-// 7 digits, control letter, code letter, category letter, 3-char establishment.
-const MF_STRICT = /^\d{7}\/[A-Za-z]\/[A-Za-z]\/[A-Za-z]\/[A-Za-z0-9]{3}$/
+// A plausible identifier: starts alphanumeric, ≥4 chars, only alnum + / - . space.
+const ID_OK = /^[A-Za-z0-9][A-Za-z0-9/\-. ]{3,}$/
 
 export function validateMatriculeFiscal(value) {
   const raw = (value || '').trim()
   if (!raw) return { ok: false, level: 'error', message: 'Matricule fiscal / RNE requis.' }
-  if (MF_STRICT.test(raw)) return { ok: true, level: 'ok', message: '' }
-
-  // Looser heuristics to produce a helpful warning rather than a hard block.
-  const parts = raw.split('/')
-  if (parts.length !== 5) {
-    return {
-      ok: false,
-      level: 'warning',
-      message:
-        'Format inhabituel : attendu « 7 chiffres + lettre de contrôle / code / catégorie / établissement » (ex. 1337837/P/A/M/000).',
-    }
-  }
-  if (!/^\d{7}$/.test(parts[0])) {
-    return {
-      ok: false,
-      level: 'warning',
-      message: 'Les 7 premiers caractères doivent être des chiffres (ex. 1337837/P/A/M/000).',
-    }
-  }
+  if (ID_OK.test(raw)) return { ok: true, level: 'ok', message: '' }
+  // Only flag clearly invalid input (too short, or contains unexpected characters).
   return {
     ok: false,
     level: 'warning',
-    message: 'Format inhabituel — vérifiez la saisie (ex. 1337837/P/A/M/000).',
+    message: 'Identifiant inhabituel — vérifiez la saisie (ex. 1337837/P/A/M/000 ou 0003836C).',
   }
 }
 
