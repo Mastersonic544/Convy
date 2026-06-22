@@ -30,6 +30,14 @@ function findMatricule(text) {
   return null
 }
 
+// New RNE format has no classic matricule — capture the "Identifiant unique"
+// (e.g. 0003836C). Avoid grabbing the column-header word that follows the label.
+function findIdentifiant(text) {
+  const re = /identifiant\s+unique\s*[:：]?\s*([0-9][A-Z0-9]{5,11})\b/i
+  const m = re.exec(text)
+  return m ? m[1].toUpperCase() : null
+}
+
 function findForme(text) {
   for (const [name, re] of FORME_PATTERNS) {
     if (re.test(text)) return name
@@ -143,6 +151,12 @@ export function parseRneText(rawText) {
   if (mf) {
     fields.matriculeFiscal = mf
     found.push('Matricule fiscal')
+  } else {
+    const idu = findIdentifiant(text)
+    if (idu) {
+      fields.matriculeFiscal = idu
+      found.push('Identifiant unique (RNE)')
+    }
   }
 
   const forme = findForme(text)

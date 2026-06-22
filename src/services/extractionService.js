@@ -129,7 +129,7 @@ async function extractPdf(file, onProgress) {
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i)
     const content = await page.getTextContent()
-    text += content.items.map((it) => it.str).join(' ') + '\n'
+    text += rowsFromContent(content) + '\n'
     onProgress({ stage: `PDF page ${i}/${pdf.numPages}`, pct: 10 + (i / pdf.numPages) * 40 })
   }
 
@@ -139,6 +139,29 @@ async function extractPdf(file, onProgress) {
     text = await ocrPdfPages(pdf, pdfjs, onProgress)
   }
   return text
+}
+
+// Reconstruct visual rows from pdfjs text items by grouping on the Y coordinate
+// and ordering within a row by X. Essential for multi-column form layouts (RNE):
+// keeps each "Label: value" pair on one line instead of flattening the page.
+function rowsFromContent(content) {
+  const items = (content.items || []).filter((it) => it.str && it.str.trim())
+  const rows = []
+  for (const it of items) {
+    const y = it.transform[5]
+    const x = it.transform[4]
+    let row = rows.find((r) => Math.abs(r.y - y) <= 3)
+    if (!row) {
+      row = { y, cells: [] }
+      rows.push(row)
+    }
+    row.cells.push({ x, s: it.str })
+  }
+  rows.sort((a, b) => b.y - a.y) // PDF Y grows upward → top rows first
+  return rows
+    .map((r) => r.cells.sort((a, b) => a.x - b.x).map((c) => c.s).join(' ').replace(/\s{2,}/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n')
 }
 
 async function ocrPdfPages(pdf, pdfjs, onProgress) {
