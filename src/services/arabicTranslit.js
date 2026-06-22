@@ -78,10 +78,35 @@ function translitToken(tok) {
   return DICT[tok] || cap(letterFallback(tok))
 }
 
+// Greedily split a space-less Arabic string into known tokens (longest match
+// first), used when PDF extraction loses word boundaries. Unknown runs are kept
+// as single chunks (handled by the letter fallback).
+const SEG_KEYS = Object.keys(DICT).concat(['الله']).sort((a, b) => b.length - a.length)
+function segmentArabic(s) {
+  const out = []
+  let i = 0
+  while (i < s.length) {
+    let hit = null
+    for (const k of SEG_KEYS) {
+      if (k.length >= 2 && s.startsWith(k, i)) { hit = k; break }
+    }
+    if (hit) {
+      out.push(hit)
+      i += hit.length
+    } else {
+      let j = i + 1
+      while (j < s.length && !SEG_KEYS.some((k) => k.length >= 2 && s.startsWith(k, j))) j++
+      out.push(s.slice(i, j))
+      i = j
+    }
+  }
+  return out
+}
+
 // Transliterate a full Arabic name to a French/Latin string.
 export function transliterateArabicName(name) {
   const norm = normalizeAr(name)
-  const toks = norm.split(/\s+/).filter(Boolean)
+  const toks = (/\s/.test(norm) ? norm.split(/\s+/) : segmentArabic(norm)).filter(Boolean)
   const out = []
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i]

@@ -24,11 +24,30 @@ import { transliterateArabicName, arabicGender } from './arabicTranslit.js'
 
 const clean = (s) => (s || '').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim()
 
-const ARABIC = /[؀-ۿ]/
-const NATIONALITY = /تونسي[ةه]?|جنسية/
+const ARABIC_ANY = /[؀-ۿﭐ-﷿ﹰ-﻿]/
+const PRESENTATION = /[ﭐ-﷿ﹰ-﻿]/
+const NATIONALITY = /تونسي[ةه]?|جنسية|nationalit/i
+// Qualité keywords; adjoint/deputy roles are dropped in favour of the PDG/gérant.
+const QUALITE_RE = /رئيس|مدير|عام|مساعد|نائب|directeur|président|g[ée]rant|pr[ée]sident/i
+const ADJOINT_RE = /مساعد|نائب|adjoint|deputy/i
+const PRINCIPAL_RE = /رئيس|مدير\s*عام|directeur\s*g[ée]n[ée]ral|président|g[ée]rant/i
 
-// Extract director names from the (Arabic-only) DIRECTION section and transliterate
-// them to French. Skips the COMMISSAIRE AUX COMPTES block.
+// Rebuild logical Arabic from reversed presentation-form glyphs (some PDFs export
+// Arabic as visually-ordered isolated glyphs). Reverse token order, NFKC-fold.
+function reconstructPF(line) {
+  const toks = line.split(/\s+/).filter((t) => ARABIC_ANY.test(t))
+  return toks.reverse().map((t) => t.normalize('NFKC')).join('')
+}
+
+function classifyRole(qualite) {
+  if (ADJOINT_RE.test(qualite)) return 'adjoint'
+  if (PRINCIPAL_RE.test(qualite)) return 'principal'
+  return 'other'
+}
+
+// Extract director names from the DIRECTION section, transliterate to French, and
+// prefer the PDG / gérant (drop adjoint/deputy). Handles both clean Arabic (OCR)
+// and reversed presentation-form Arabic (some digital PDFs).
 function findArabicDirectors(raw) {
   const lines = (raw || '').split('\n')
   let start = -1
@@ -39,33 +58,35 @@ function findArabicDirectors(raw) {
   }
   if (start < 0) return []
 
-  const out = []
+  const directors = []
   const seen = new Set()
   for (let i = start + 1; i < end; i++) {
     const line = lines[i]
-    if (!ARABIC.test(line)) continue
-    if (/NOM ET|QUALIT|NATIONALIT|الصفة|الجنسية|الاسم|اللقب/i.test(line)) continue // header row
+    if (!ARABIC_ANY.test(line)) continue
+    if (/NOM ET|QUALIT|NATIONALIT|الصفة|الجنسية|الاسم|اللقب/i.test(line)) continue // header
 
-    let nameAr = null
-    const parts = line.split(NATIONALITY)
-    if (parts.length > 1) {
-      nameAr = parts[parts.length - 1] // name column sits after nationality (x-order)
-    } else {
-      const tail = line.match(/[؀-ۿ]+(?:\s+[؀-ۿ]+){1,3}\s*$/)
-      nameAr = tail ? tail[0] : null
-    }
+    const logical = PRESENTATION.test(line) ? reconstructPF(line) : line
+    const parts = logical.split(NATIONALITY).map((s) => s.replace(/[^؀-ۿ\s]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean)
+    if (parts.length < 2) continue // need name + qualité separated by nationality
+
+    // The name is the part that doesn't read like a qualité (rôle) label.
+    let nameAr = parts.find((p) => !QUALITE_RE.test(p))
+    const qualite = parts.filter((p) => p !== nameAr).join(' ')
+    if (!nameAr) { nameAr = parts[0] }
     if (!nameAr) continue
-    nameAr = nameAr.replace(/[^؀-ۿ\s]/g, ' ').replace(/\s+/g, ' ').trim()
-    if (nameAr.split(' ').length < 2) continue // need at least first + last name
 
     const nom = transliterateArabicName(nameAr)
     const key = nom.toLowerCase()
-    if (nom && nom.length >= 4 && !seen.has(key)) {
-      seen.add(key)
-      out.push({ civilite: arabicGender(nameAr), nom })
-    }
+    if (!nom || nom.length < 4 || seen.has(key)) continue
+    seen.add(key)
+    directors.push({ civilite: arabicGender(nameAr), nom, role: classifyRole(qualite) })
   }
-  return out
+
+  // Prefer the principal director(s) (PDG / gérant); else any non-adjoint; else all.
+  const principals = directors.filter((d) => d.role === 'principal')
+  const nonAdjoint = directors.filter((d) => d.role !== 'adjoint')
+  const chosen = principals.length ? principals : nonAdjoint.length ? nonAdjoint : directors
+  return chosen.map(({ civilite, nom }) => ({ civilite, nom }))
 }
 
 // Matricule fiscal: 7 digits + 3 letters + 3 digits, tolerant of OCR spacing and
