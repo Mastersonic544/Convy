@@ -3,6 +3,7 @@ import BatchPanel from './components/BatchPanel.jsx'
 import CompanyForm from './components/CompanyForm.jsx'
 import DocumentPreview from './components/DocumentPreview.jsx'
 import SavedCompanies from './components/SavedCompanies.jsx'
+import RneDropzone from './components/RneDropzone.jsx'
 import { createCompany, validate } from './controllers/conventionController.js'
 
 export default function App() {
@@ -34,6 +35,10 @@ export default function App() {
         <div className="layout">
           <div>
             <div className="panel">
+              <h2>Pré-remplissage automatique (RNE / document)</h2>
+              <RneDropzone onApply={(fields) => onField(fields)} />
+            </div>
+            <div className="panel" style={{ marginTop: 20 }}>
               <h2>Informations de l'entreprise</h2>
               <CompanyForm
                 company={company}
