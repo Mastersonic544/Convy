@@ -141,9 +141,17 @@ function mergedFooter(title) {
 }
 
 async function docToBlob(docDef) {
-  await ensureFonts()
-  return new Promise((resolve) => {
-    pdfMake.createPdf(docDef).getBlob((blob) => resolve(blob))
+  // Assign onto THIS module's pdfMake instance to guarantee createPdf sees the
+  // fonts (avoids any cross-module instance mismatch).
+  const { vfs, fonts } = await ensureFonts()
+  pdfMake.vfs = vfs
+  pdfMake.fonts = fonts
+  return new Promise((resolve, reject) => {
+    try {
+      pdfMake.createPdf(docDef).getBlob((blob) => resolve(blob))
+    } catch (e) {
+      reject(e)
+    }
   })
 }
 

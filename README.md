@@ -63,24 +63,25 @@ src/
 nouveau fichier et, si le nom/format change, mettez à jour
 `sineConfig.prestataire.logoPath` dans `src/data/sineConfig.js`.
 
-### Polices (fidélité au document source)
+### Polices
 
-Les documents sources ont été produits sous Word ; pour un rendu **identique au
-pixel près**, l'app embarque les polices d'origine (chargées depuis
-`public/fonts/` au moment de la génération) :
-
-- **Convention-cadre** : corps en **Verdana**, titres/intertitres en **Trebuchet MS**.
-- **Avenants** : corps en **Calibri**, titres en **Century Gothic**.
-
-Couleurs échantillonnées sur les PDF de référence : vert foncé `#385723`
+Couleurs, mise en page, marges, bandeaux verts et tableau de l'Article 9 sont
+calqués sur les PDF de référence. Couleurs échantillonnées : vert foncé `#385723`
 (titres, barres, pied de page), vert moyen `#538135` (slogan), vert pâle
-`#E2F0D9` (bandeaux). Si une police ne se charge pas, l'app retombe
-automatiquement sur **Roboto** (rendu dégradé mais fonctionnel).
+`#E2F0D9` (bandeaux).
 
-> ⚠️ **Licence des polices** : Verdana, Trebuchet MS, Calibri et Century Gothic
-> sont des polices Microsoft. Leur redistribution relève de la licence Microsoft
-> (adaptée à un usage interne/licencié SINE). Pour une diffusion publique,
-> remplacez-les par des polices à métriques compatibles ou obtenez une licence.
+**Typographie — note importante.** Les documents sources (Word) utilisent
+Verdana/Trebuchet MS (cadre) et Calibri/Century Gothic (avenants). Le moteur PDF
+côté navigateur (**pdfmake**) ne peut PAS embarquer ces polices Office : son
+fontkit se bloque dessus (boucle infinie qui figerait l'aperçu et le
+téléchargement). L'application web rend donc avec **Roboto** (fiable, accents
+français complets) ; seule la fonte diffère du document source, pas la structure.
+
+Le rendu **avec les polices exactes** reste produit hors-ligne par
+`scripts/render.mjs` (imprimeur Node de pdfmake, fontkit complet) — utile pour
+archivage/comparaison. Les TTF Office sont dans `public/fonts/` et le drapeau
+`EMBED_OFFICE_FONTS` (dans `src/services/fontService.js`) permettra de les
+réactiver côté navigateur si une future version de pdfmake corrige ce blocage.
 
 ### Vérification de fidélité
 
