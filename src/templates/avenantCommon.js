@@ -69,10 +69,16 @@ export function entreeEnVigueur() {
 }
 
 export function signatureBlock(company) {
+  // Unbreakable so the closing/signature lines stay together on one page.
   return [
-    { text: `Fait à ${sineConfig.lieuSignature}, le ${formatDateFR(company.dateSignature)}, en autant d’exemplaires que de droit.`, bold: true, margin: [0, 18, 0, 16] },
-    { text: 'Pour « L’ORGANISME » (Nom, Cachet & signature)', bold: true, margin: [0, 0, 0, 40] },
-    { text: 'POUR « LA SOCIETE » (Nom, Cachet &signature)', bold: true },
+    {
+      unbreakable: true,
+      stack: [
+        { text: `Fait à ${sineConfig.lieuSignature}, le ${formatDateFR(company.dateSignature)}, en autant d’exemplaires que de droit.`, bold: true, margin: [0, 18, 0, 16] },
+        { text: 'Pour « L’ORGANISME » (Nom, Cachet & signature)', bold: true, margin: [0, 0, 0, 40] },
+        { text: 'POUR « LA SOCIETE » (Nom, Cachet &signature)', bold: true },
+      ],
+    },
   ]
 }
 

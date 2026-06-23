@@ -193,27 +193,34 @@ export function buildCadre(company, assets = {}) {
     p('Les notifications (mise en demeure, résiliation, etc.) doivent être faites par écrit (courrier recommandé ou équivalent) aux adresses indiquées en tête du présent document. Cette clause de juridiction n’exclut pas le recours à l’arbitrage auprès du Conseil des arbitrages internationaux CCA du Nord Afrique ou à toute autre procédure consensuelle de règlement des différends.'),
   ]
 
+  // Keep the whole closing block together so the green separator + "Fait à …" +
+  // signatures never split across pages (matches the source layout).
   const signature = [
-    colorBar(COLORS.green, 10),
-    { text: `Fait à ${sineConfig.lieuSignature}, le ${formatDateFR(company.dateSignature)} en Trois exemplaires originaux,`, margin: [0, 14, 0, 14] },
     {
-      columns: [
+      unbreakable: true,
+      stack: [
+        colorBar(COLORS.green, 10),
+        { text: `Fait à ${sineConfig.lieuSignature}, le ${formatDateFR(company.dateSignature)} en Trois exemplaires originaux,`, margin: [0, 14, 0, 14] },
         {
-          width: '*',
-          stack: [
-            { text: 'Pour SINE :', margin: [0, 0, 0, 6] },
-            sineLogo ? { image: sineLogo, fit: [110, 50] } : { text: '' },
+          columns: [
+            {
+              width: '*',
+              stack: [
+                { text: 'Pour SINE :', margin: [0, 0, 0, 6] },
+                sineLogo ? { image: sineLogo, fit: [110, 50] } : { text: '' },
+              ],
+            },
+            {
+              width: '*',
+              stack: [
+                { text: 'Pour le Client :', margin: [0, 0, 0, 6] },
+                clientLogo ? { image: clientLogo, fit: [70, 50] } : { text: '' },
+              ],
+            },
           ],
-        },
-        {
-          width: '*',
-          stack: [
-            { text: 'Pour le Client :', margin: [0, 0, 0, 6] },
-            clientLogo ? { image: clientLogo, fit: [70, 50] } : { text: '' },
-          ],
+          columnGap: 20,
         },
       ],
-      columnGap: 20,
     },
   ]
 
