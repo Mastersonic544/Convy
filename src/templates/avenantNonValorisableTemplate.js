@@ -4,7 +4,7 @@
 // Interpolated: client identity, gérant, dates, logos, and the Art. 9 tarif/voyage.
 // ─────────────────────────────────────────────────────────────────────────────
 import { sineConfig } from '../data/sineConfig.js'
-import { COLORS, PAGE_SIZE, p, headingPlain, bullets, footerBar, avenantHeader, avenantHeaderBlock, avenantStyles, avenantDefaultStyle } from './shared.js'
+import { COLORS, PAGE_SIZE, p, headingPlain, bullets, avenantHeader, avenantHeaderBlock, avenantStyles, avenantDefaultStyle } from './shared.js'
 import { partiesBlock, entreeEnVigueur, signatureBlock } from './avenantCommon.js'
 
 const cfg = sineConfig.nonValorisable
@@ -16,10 +16,9 @@ export function buildAvenantNonValorisable(company, assets = {}) {
 
   return {
     pageSize: PAGE_SIZE,
-    pageMargins: [40, 105, 40, 40],
+    pageMargins: [40, 100, 40, 38],
     info: { title: `Avenant non-valorisable (DAOM) — ${company.raisonSociale || ''}`.trim() },
     header: avenantHeader({ sineLogo, clientLogo, subtitle: cfg.titreDocument }),
-    footer: footerBar(DOC_TITLE),
     defaultStyle: avenantDefaultStyle,
     styles: avenantStyles,
     content: [

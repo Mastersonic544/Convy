@@ -82,18 +82,19 @@ export function footerBar(docTitle) {
   })
 }
 
-// Repeating avenant header: client logo (left), centred title block, SINE logo
-// (right), then a horizontal rule. `subtitle` is the per-document line.
+// Repeating avenant header (matches the source): client logo (left), LEFT-aligned
+// title block, SINE logo (right); then a right-aligned "Page X/Y" and a full-width
+// rule. The avenant has NO bottom footer — the page number lives here.
 export function avenantHeader({ sineLogo, clientLogo, subtitle }) {
   return (currentPage, pageCount, pageSize) => {
     const left = clientLogo
-      ? { image: clientLogo, fit: [55, 55], width: 60, alignment: 'center' }
-      : { text: '', width: 60 }
+      ? { image: clientLogo, fit: [62, 62], width: 72, alignment: 'left' }
+      : { text: '', width: 72 }
     const right = sineLogo
-      ? { image: sineLogo, fit: [95, 55], width: 100, alignment: 'center' }
+      ? { image: sineLogo, fit: [100, 56], width: 100, alignment: 'right' }
       : { text: '', width: 100 }
     return {
-      margin: [40, 18, 40, 0],
+      margin: [40, 22, 40, 0],
       stack: [
         {
           columns: [
@@ -101,20 +102,18 @@ export function avenantHeader({ sineLogo, clientLogo, subtitle }) {
             {
               width: '*',
               stack: [
-                { text: 'Avenant à la Convention-cadre', font: 'CenturyGothic', bold: true, fontSize: 15, color: COLORS.ink, alignment: 'center' },
-                { text: 'de prestation de services en Gestion des Déchets', font: 'CenturyGothic', fontSize: 9, color: COLORS.gray, bold: true, alignment: 'center' },
-                { text: subtitle, font: 'CenturyGothic', fontSize: 9, bold: true, decoration: 'underline', color: COLORS.ink, alignment: 'center', margin: [0, 1, 0, 0] },
-                { text: `Page ${currentPage}/${pageCount}`, font: 'CenturyGothic', fontSize: 9, bold: true, color: COLORS.gray, alignment: 'center', margin: [0, 2, 0, 0] },
+                { text: 'Avenant à la Convention-cadre', font: 'CenturyGothic', bold: true, fontSize: 17, color: COLORS.ink, characterSpacing: 0.4 },
+                { text: 'de prestation de services en Gestion des Déchets', font: 'CenturyGothic', fontSize: 9.5, color: COLORS.gray, bold: true, margin: [0, 2, 0, 0] },
+                { text: subtitle, font: 'CenturyGothic', fontSize: 9.5, bold: true, decoration: 'underline', color: COLORS.ink, margin: [0, 1, 0, 0] },
               ],
+              margin: [10, 2, 0, 0],
             },
             right,
           ],
-          columnGap: 8,
+          columnGap: 6,
         },
-        {
-          canvas: [{ type: 'line', x1: 0, y1: 6, x2: pageSize.width - 80, y2: 6, lineWidth: 2.5, lineColor: COLORS.rule }],
-          margin: [0, 2, 0, 0],
-        },
+        { text: `Page ${currentPage}/${pageCount}`, font: 'CenturyGothic', fontSize: 9.5, bold: true, color: COLORS.gray, alignment: 'right', margin: [0, 2, 0, 3] },
+        { canvas: [{ type: 'line', x1: 0, y1: 0, x2: pageSize.width - 80, y2: 0, lineWidth: 1.3, lineColor: COLORS.rule }] },
       ],
     }
   }
