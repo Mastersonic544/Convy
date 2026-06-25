@@ -78,12 +78,21 @@ export default function DocumentPreview({ company, validation }) {
         <div className="callout warn">⚠ {validation.warnings.matriculeFiscal}</div>
       )}
 
-      <label>Document à prévisualiser</label>
-      <select value={view} onChange={(e) => setView(e.target.value)}>
+      <label>Document à inspecter</label>
+      <div className="preview-tabs" role="tablist">
         {viewOptions.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
+          <button
+            key={o.value}
+            type="button"
+            role="tab"
+            aria-selected={view === o.value}
+            className={`preview-tab${view === o.value ? ' active' : ''}`}
+            onClick={() => setView(o.value)}
+          >
+            {o.label}
+          </button>
         ))}
-      </select>
+      </div>
 
       <div className="preview-frame preview-pages" style={{ marginTop: 12 }}>
         {error ? (
