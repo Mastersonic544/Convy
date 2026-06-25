@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { processImage, fileToDataUrl, isAcceptedType, fileFromPaste } from '../services/logoService.js'
 import CropEditor from './CropEditor.jsx'
+import Icon from './Icon.jsx'
 
 // Controlled component: `value` is the processed PNG dataURL, `onChange(dataUrl|null)`.
 export default function LogoUploader({ value, onChange }) {
@@ -64,7 +65,7 @@ export default function LogoUploader({ value, onChange }) {
         role="button"
         tabIndex={0}
       >
-        <div>📷 Glissez un logo ici, cliquez pour choisir,<br />ou collez une capture (Ctrl+V)</div>
+        <div><Icon name="camera" /> Glissez un logo ici, cliquez pour choisir,<br />ou collez une capture (Ctrl+V)</div>
         <div className="field-hint">PNG, JPG, JFIF, WEBP — les bords blancs sont rognés automatiquement.</div>
         <input
           ref={inputRef}

@@ -4,6 +4,7 @@ import DocumentPreview from './components/DocumentPreview.jsx'
 import SavedCompanies from './components/SavedCompanies.jsx'
 import RneDropzone from './components/RneDropzone.jsx'
 import OnboardingWizard from './components/OnboardingWizard.jsx'
+import Icon from './components/Icon.jsx'
 import { createCompany, validate } from './controllers/conventionController.js'
 
 export default function App() {
@@ -24,9 +25,9 @@ export default function App() {
 
       <div className="cta-banner">
         <div>
-          <strong>📷 Sur mobile ?</strong> Générez en 3 étapes : photographiez le RNE, recadrez le logo, vérifiez et téléchargez.
+          <strong><Icon name="camera" /> Sur mobile ?</strong> Générez en 3 étapes : photographiez le RNE, recadrez le logo, vérifiez et téléchargez.
         </div>
-        <button className="btn" onClick={() => setWizard(true)}>Démarrer depuis une photo</button>
+        <button className="btn" onClick={() => setWizard(true)}><Icon name="camera" /> Démarrer depuis une photo</button>
       </div>
 
       {wizard && (

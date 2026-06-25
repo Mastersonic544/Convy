@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { list, save, remove } from '../controllers/storageController.js'
 import { formatDateFR } from '../data/sineConfig.js'
+import Icon from './Icon.jsx'
 
 // localStorage-backed list. Props: company (current), onLoad(company).
 export default function SavedCompanies({ company, onLoad }) {
@@ -28,7 +29,7 @@ export default function SavedCompanies({ company, onLoad }) {
   return (
     <div>
       <div className="btn-row" style={{ marginTop: 0 }}>
-        <button type="button" className="btn secondary" onClick={onSave}>💾 Enregistrer l'entreprise actuelle</button>
+        <button type="button" className="btn secondary" onClick={onSave}><Icon name="save" /> Enregistrer l'entreprise actuelle</button>
       </div>
       {msg && <div className="callout info">{msg}</div>}
 

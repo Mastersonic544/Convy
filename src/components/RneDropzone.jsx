@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { importDocument } from '../controllers/importController.js'
+import Icon from './Icon.jsx'
 
 const FIELD_LABELS = {
   raisonSociale: 'Raison sociale',
@@ -67,7 +68,7 @@ export default function RneDropzone({ onApply }) {
         tabIndex={0}
         style={{ cursor: busy ? 'wait' : 'pointer' }}
       >
-        <div>📄 Déposez le document RNE / patente ici, ou cliquez pour choisir</div>
+        <div><Icon name="document" /> Déposez le document RNE / patente ici, ou cliquez pour choisir</div>
         <div className="field-hint">
           PDF, image (JPG/PNG, scan), Word (.docx), Excel (.xlsx), texte… — extraction et OCR 100 % locaux.
         </div>
@@ -92,7 +93,7 @@ export default function RneDropzone({ onApply }) {
         </div>
       )}
 
-      {error && <div className="callout warn">⚠ {error}</div>}
+      {error && <div className="callout warn"><Icon name="warning" /> {error}</div>}
 
       {result && (
         <div className="callout info">
@@ -111,7 +112,7 @@ export default function RneDropzone({ onApply }) {
           )}
           <div className="btn-row" style={{ marginTop: 10 }}>
             {result.found.length > 0 && (
-              <button type="button" className="btn" onClick={apply}>✓ Pré-remplir le formulaire</button>
+              <button type="button" className="btn" onClick={apply}><Icon name="check" /> Pré-remplir le formulaire</button>
             )}
             <button type="button" className="btn ghost" onClick={() => setShowText((s) => !s)}>
               {showText ? 'Masquer' : 'Voir'} le texte extrait

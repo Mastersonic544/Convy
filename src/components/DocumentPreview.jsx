@@ -1,20 +1,23 @@
 import { useEffect, useState } from 'react'
 import { previewType, downloadDocument } from '../controllers/conventionController.js'
 import { renderPdfToImages } from '../services/pdfPreview.js'
+import Icon from './Icon.jsx'
 
 const KIND_LABEL = { valorisable: 'Valorisable', nonValorisable: 'Non valorisable (DAOM)' }
 
-// Two documents: the Convention-cadre, and the Avenant déchets (valorisable or
-// non-valorisable). The toggle switches between them; the avenant has a sub-toggle.
+// Two documents: Convention-cadre and Avenant déchets. The avenant variant
+// (valorisable / non valorisable) is chosen via the checkbox in the form.
 export default function DocumentPreview({ company, validation }) {
-  const [docType, setDocType] = useState('cadre') // 'cadre' | 'avenant'
-  const [kind, setKind] = useState('valorisable') // 'valorisable' | 'nonValorisable'
+  const [tab, setTab] = useState('cadre') // 'cadre' | 'avenant'
   const [pages, setPages] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const resolved = docType === 'cadre' ? 'cadre' : kind
+  const av = company.avenants || {}
+  // Variant to preview/download for the avenant tab (driven by the form checkbox).
+  const avenantKind = av.valorisable ? 'valorisable' : av.nonValorisable ? 'nonValorisable' : 'valorisable'
+  const resolved = tab === 'cadre' ? 'cadre' : avenantKind
   const key = JSON.stringify({ company, resolved })
 
   useEffect(() => {
@@ -49,6 +52,10 @@ export default function DocumentPreview({ company, validation }) {
     }
   }
 
+  // Avenant variants to offer for download (checked ones; default if none).
+  const avenantDownloads = [av.valorisable && 'valorisable', av.nonValorisable && 'nonValorisable'].filter(Boolean)
+  if (avenantDownloads.length === 0) avenantDownloads.push(avenantKind)
+
   const errCount = Object.keys(validation?.errors || {}).length
 
   return (
@@ -59,35 +66,18 @@ export default function DocumentPreview({ company, validation }) {
         </div>
       )}
       {validation?.warnings?.matriculeFiscal && (
-        <div className="callout warn">⚠ {validation.warnings.matriculeFiscal}</div>
+        <div className="callout warn"><Icon name="warning" /> {validation.warnings.matriculeFiscal}</div>
       )}
 
       <label>Document à inspecter</label>
       <div className="preview-tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={docType === 'cadre'} className={`preview-tab${docType === 'cadre' ? ' active' : ''}`} onClick={() => setDocType('cadre')}>
+        <button type="button" role="tab" aria-selected={tab === 'cadre'} className={`preview-tab${tab === 'cadre' ? ' active' : ''}`} onClick={() => setTab('cadre')}>
           Convention-cadre
         </button>
-        <button type="button" role="tab" aria-selected={docType === 'avenant'} className={`preview-tab${docType === 'avenant' ? ' active' : ''}`} onClick={() => setDocType('avenant')}>
-          Avenant déchets
+        <button type="button" role="tab" aria-selected={tab === 'avenant'} className={`preview-tab${tab === 'avenant' ? ' active' : ''}`} onClick={() => setTab('avenant')}>
+          Avenant déchets — {KIND_LABEL[avenantKind]}
         </button>
       </div>
-
-      {docType === 'avenant' && (
-        <div className="preview-subtabs" role="tablist">
-          {['valorisable', 'nonValorisable'].map((k) => (
-            <button
-              key={k}
-              type="button"
-              role="tab"
-              aria-selected={kind === k}
-              className={`preview-subtab${kind === k ? ' active' : ''}`}
-              onClick={() => setKind(k)}
-            >
-              {KIND_LABEL[k]}
-            </button>
-          ))}
-        </div>
-      )}
 
       <div className="preview-frame preview-pages" style={{ marginTop: 12 }}>
         {error ? (
@@ -103,11 +93,13 @@ export default function DocumentPreview({ company, validation }) {
       <h3>Télécharger</h3>
       <div className="btn-row" style={{ marginTop: 0 }}>
         <button className="btn" disabled={busy} onClick={run(() => downloadDocument(company, 'cadre'))}>
-          ⬇ Convention-cadre (PDF)
+          <Icon name="download" /> Convention-cadre (PDF)
         </button>
-        <button className="btn secondary" disabled={busy} onClick={run(() => downloadDocument(company, kind))}>
-          ⬇ Avenant déchets — {KIND_LABEL[kind]} (PDF)
-        </button>
+        {avenantDownloads.map((k) => (
+          <button key={k} className="btn secondary" disabled={busy} onClick={run(() => downloadDocument(company, k))}>
+            <Icon name="download" /> Avenant déchets — {KIND_LABEL[k]} (PDF)
+          </button>
+        ))}
       </div>
     </div>
   )

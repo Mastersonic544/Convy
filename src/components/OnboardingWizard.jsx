@@ -4,6 +4,7 @@ import { fileToDataUrl, processImage, isAcceptedType } from '../services/logoSer
 import CropEditor from './CropEditor.jsx'
 import CompanyForm from './CompanyForm.jsx'
 import DocumentPreview from './DocumentPreview.jsx'
+import Icon from './Icon.jsx'
 
 const STEPS = ['Photo du RNE', 'Logo', 'Vérifier & générer']
 
@@ -61,13 +62,13 @@ export default function OnboardingWizard({ company, onField, validation, onClose
       <div className="wizard">
         <div className="wizard-head">
           <strong>Génération depuis une photo</strong>
-          <button className="btn ghost" onClick={onClose} aria-label="Fermer">✕</button>
+          <button className="btn ghost" onClick={onClose} aria-label="Fermer"><Icon name="close" /></button>
         </div>
 
         <div className="wizard-steps">
           {STEPS.map((label, i) => (
             <div key={label} className={`wizard-step${step === i + 1 ? ' active' : ''}${step > i + 1 ? ' done' : ''}`}>
-              <span className="num">{step > i + 1 ? '✓' : i + 1}</span>
+              <span className="num">{step > i + 1 ? <Icon name="check" size={14} /> : i + 1}</span>
               <span className="lbl">{label}</span>
             </div>
           ))}
@@ -78,8 +79,8 @@ export default function OnboardingWizard({ company, onField, validation, onClose
             <div>
               <p>Prenez une photo nette du document RNE (ou choisissez un fichier). Le texte français est extrait automatiquement.</p>
               <div className="btn-row">
-                <button className="btn" disabled={busy} onClick={() => camRef.current?.click()}>📷 Prendre une photo</button>
-                <button className="btn secondary" disabled={busy} onClick={() => fileRef.current?.click()}>📁 Choisir un fichier</button>
+                <button className="btn" disabled={busy} onClick={() => camRef.current?.click()}><Icon name="camera" /> Prendre une photo</button>
+                <button className="btn secondary" disabled={busy} onClick={() => fileRef.current?.click()}><Icon name="folder" /> Choisir un fichier</button>
               </div>
               <input ref={camRef} type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={(e) => scan(e.target.files?.[0])} />
               <input ref={fileRef} type="file" accept="image/*,.pdf,.docx,.xlsx,.xls,.txt" style={{ display: 'none' }} onChange={(e) => scan(e.target.files?.[0])} />
@@ -95,7 +96,7 @@ export default function OnboardingWizard({ company, onField, validation, onClose
               {found && (
                 <div className="callout info">
                   {found.length > 0
-                    ? <>✓ {found.length} champ(s) détecté(s) : {found.join(', ')}.</>
+                    ? <><Icon name="check" /> {found.length} champ(s) détecté(s) : {found.join(', ')}.</>
                     : <>Aucun champ reconnu — vous pourrez tout saisir à l’étape 3.</>}
                   {imageUrl && <div className="field-hint">Photo prête pour le recadrage du logo (étape 2).</div>}
                 </div>
@@ -120,7 +121,7 @@ export default function OnboardingWizard({ company, onField, validation, onClose
               {company.logo && (
                 <div className="logo-preview">
                   <img src={company.logo} alt="Logo" />
-                  <span className="field-hint">Logo enregistré ✓</span>
+                  <span className="field-hint"><Icon name="check" size={14} /> Logo enregistré</span>
                 </div>
               )}
             </div>
@@ -138,9 +139,9 @@ export default function OnboardingWizard({ company, onField, validation, onClose
         </div>
 
         <div className="wizard-nav">
-          <button className="btn ghost" disabled={step === 1} onClick={() => setStep((s) => s - 1)}>← Précédent</button>
+          <button className="btn ghost" disabled={step === 1} onClick={() => setStep((s) => s - 1)}><Icon name="arrowLeft" /> Précédent</button>
           {step < 3 ? (
-            <button className="btn" onClick={() => setStep((s) => s + 1)}>Suivant →</button>
+            <button className="btn" onClick={() => setStep((s) => s + 1)}>Suivant <Icon name="arrowRight" /></button>
           ) : (
             <button className="btn secondary" onClick={onClose}>Terminer</button>
           )}

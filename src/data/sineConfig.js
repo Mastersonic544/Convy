@@ -142,7 +142,7 @@ export function makeDefaultCompany() {
     dateConventionCadre: today,
     dateSignature: today,
     logo: null, // PNG dataURL
-    avenants: { valorisable: false, nonValorisable: false },
+    avenants: { valorisable: true, nonValorisable: false },
     // Avenant valorisable — Art. 9 selections
     optionChoisie: sineConfig.valorisable.optionChoisieDefaut,
     periodeValidite: sineConfig.valorisable.periodeValiditeDefaut,

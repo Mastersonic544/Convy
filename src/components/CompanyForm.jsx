@@ -1,6 +1,7 @@
 import LogoUploader from './LogoUploader.jsx'
 import AvenantOptions from './AvenantOptions.jsx'
 import { normalizeGerants } from '../data/sineConfig.js'
+import Icon from './Icon.jsx'
 
 // Single-mode company form. Props:
 //   company, onField(patch), validation {errors,warnings}, onSave?, onReset?
@@ -36,7 +37,7 @@ export default function CompanyForm({ company, onField, validation, onSave, onRe
       <label>Matricule fiscal / RNE *</label>
       <input type="text" value={company.matriculeFiscal} onChange={set('matriculeFiscal')} placeholder="1337837/P/A/M/000" />
       {errors.matriculeFiscal && <div className="field-error">{errors.matriculeFiscal}</div>}
-      {!errors.matriculeFiscal && warnings.matriculeFiscal && <div className="field-warn">⚠ {warnings.matriculeFiscal}</div>}
+      {!errors.matriculeFiscal && warnings.matriculeFiscal && <div className="field-warn"><Icon name="warning" /> {warnings.matriculeFiscal}</div>}
 
       <label>Adresse *</label>
       <textarea rows={2} value={company.adresse} onChange={set('adresse')} placeholder="Z.I Poudrière 2, Rue les Éponges P2S3, 3002 Sfax, Tunisie" />
@@ -98,7 +99,7 @@ export default function CompanyForm({ company, onField, validation, onSave, onRe
       <AvenantOptions company={company} onField={onField} />
 
       <div className="btn-row">
-        {onSave && <button type="button" className="btn secondary" onClick={onSave}>💾 Enregistrer l'entreprise</button>}
+        {onSave && <button type="button" className="btn secondary" onClick={onSave}><Icon name="save" /> Enregistrer l'entreprise</button>}
         {onReset && <button type="button" className="btn ghost" onClick={onReset}>Réinitialiser</button>}
       </div>
     </div>

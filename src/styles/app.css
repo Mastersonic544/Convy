@@ -185,9 +185,13 @@ table.grid tr.row-error td { background: #fdeceb; }
   .panel { padding: 14px; }
   .row { grid-template-columns: 1fr; }
   .preview-frame iframe { height: 60vh; }
+  .preview-pages { height: 58vh; padding: 10px; }
   .wizard-overlay { padding: 0; }
   .wizard { width: 100%; min-height: 100%; border-radius: 0; }
   .wizard-step .lbl { display: none; }
   .wizard-step { flex: 0 0 auto; }
   .btn { padding: 12px 16px; } /* larger touch targets */
+  .btn-row .btn { flex: 1 1 160px; } /* buttons grow to fill, easier to tap */
+  .preview-tab { min-width: 0; }
+  h2 { font-size: 16px; }
 }
