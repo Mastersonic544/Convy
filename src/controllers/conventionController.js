@@ -6,8 +6,8 @@
 import { makeDefaultCompany, sineConfig } from '../data/sineConfig.js'
 import { validateCompany } from '../services/validationService.js'
 import {
-  preview,
-  previewSingle,
+  previewBlob,
+  previewSingleBlob,
   downloadSingle,
   downloadCombined,
   downloadEachSeparate,
@@ -25,14 +25,14 @@ export function validate(company) {
 
 export { selectedTypes, TYPE_LABEL }
 
-// Preview the combined document (cadre + selected avenants) → object URL.
+// Preview the combined document (cadre + selected avenants) → Blob.
 export function previewCombined(company) {
-  return preview(company)
+  return previewBlob(company)
 }
 
-// Preview a single document type → object URL.
+// Preview a single document type → Blob.
 export function previewType(company, type) {
-  return previewSingle(company, type)
+  return previewSingleBlob(company, type)
 }
 
 export function downloadDocument(company, type) {

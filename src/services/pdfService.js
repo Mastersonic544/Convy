@@ -180,16 +180,23 @@ function triggerDownload(blob, filename) {
 
 // Returns an object URL for the combined preview (caller revokes the previous one).
 export async function preview(company) {
-  const assets = await resolveAssets(company)
-  const blob = await docToBlob(buildCombined(company, assets))
-  return URL.createObjectURL(blob)
+  return URL.createObjectURL(await previewBlob(company))
 }
 
-// Preview a single document type.
+// Preview a single document type (object URL).
 export async function previewSingle(company, type) {
+  return URL.createObjectURL(await previewSingleBlob(company, type))
+}
+
+// Blob variants (used by the image-based on-screen preview — no download risk).
+export async function previewBlob(company) {
   const assets = await resolveAssets(company)
-  const blob = await docToBlob(buildStandalone(type, company, assets))
-  return URL.createObjectURL(blob)
+  return docToBlob(buildCombined(company, assets))
+}
+
+export async function previewSingleBlob(company, type) {
+  const assets = await resolveAssets(company)
+  return docToBlob(buildStandalone(type, company, assets))
 }
 
 // Download one document type as its own PDF.

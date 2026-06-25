@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   previewCombined,
   previewType,
@@ -8,15 +8,15 @@ import {
   selectedTypes,
   TYPE_LABEL,
 } from '../controllers/conventionController.js'
+import { renderPdfToImages } from '../services/pdfPreview.js'
 
 // Live preview of the selected document(s) + download actions.
 export default function DocumentPreview({ company, validation }) {
   const [view, setView] = useState('combined')
-  const [url, setUrl] = useState(null)
+  const [pages, setPages] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const urlRef = useRef(null)
 
   const types = selectedTypes(company)
   const viewOptions = useMemo(
@@ -37,14 +37,11 @@ export default function DocumentPreview({ company, validation }) {
     setError('')
     const t = setTimeout(async () => {
       try {
-        const next = view === 'combined' ? await previewCombined(company) : await previewType(company, view)
-        if (cancelled) {
-          URL.revokeObjectURL(next)
-          return
-        }
-        if (urlRef.current) URL.revokeObjectURL(urlRef.current)
-        urlRef.current = next
-        setUrl(next)
+        // Build the PDF blob, then render it to images (never an iframe → no
+        // accidental download in browsers set to "always download PDFs").
+        const blob = view === 'combined' ? await previewCombined(company) : await previewType(company, view)
+        const imgs = await renderPdfToImages(blob)
+        if (!cancelled) setPages(imgs)
       } catch (e) {
         if (!cancelled) setError(e.message || 'Aperçu impossible.')
       } finally {
@@ -56,8 +53,6 @@ export default function DocumentPreview({ company, validation }) {
       clearTimeout(t)
     }
   }, [key])
-
-  useEffect(() => () => { if (urlRef.current) URL.revokeObjectURL(urlRef.current) }, [])
 
   const run = (fn) => async () => {
     setBusy(true)
@@ -90,16 +85,16 @@ export default function DocumentPreview({ company, validation }) {
         ))}
       </select>
 
-      <div className="preview-frame" style={{ marginTop: 12 }}>
+      <div className="preview-frame preview-pages" style={{ marginTop: 12 }}>
         {error ? (
           <div className="preview-empty">{error}</div>
-        ) : url ? (
-          <iframe title="Aperçu PDF" src={`${url}#toolbar=1&navpanes=0`} />
+        ) : pages.length ? (
+          pages.map((src, i) => <img key={i} src={src} alt={`Page ${i + 1}`} className="preview-page" />)
         ) : (
           <div className="preview-empty">{loading ? 'Génération de l\'aperçu…' : 'Aucun aperçu.'}</div>
         )}
       </div>
-      {loading && url && <div className="spinner" style={{ marginTop: 6 }}>Mise à jour de l'aperçu…</div>}
+      {loading && pages.length > 0 && <div className="spinner" style={{ marginTop: 6 }}>Mise à jour de l'aperçu…</div>}
 
       <h3>Télécharger</h3>
       <div className="btn-row" style={{ marginTop: 0 }}>

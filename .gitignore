@@ -13,3 +13,6 @@ scripts/_work/
 # scratch
 _dev.log
 _*.mjs
+
+# local reference docs (kept out of git history)
+REFS/
