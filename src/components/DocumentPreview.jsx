@@ -1,35 +1,21 @@
-import { useEffect, useMemo, useState } from 'react'
-import {
-  previewCombined,
-  previewType,
-  downloadDocument,
-  downloadAllCombined,
-  downloadAllSeparate,
-  selectedTypes,
-  TYPE_LABEL,
-} from '../controllers/conventionController.js'
+import { useEffect, useState } from 'react'
+import { previewType, downloadDocument } from '../controllers/conventionController.js'
 import { renderPdfToImages } from '../services/pdfPreview.js'
 
-// Live preview of the selected document(s) + download actions.
+const KIND_LABEL = { valorisable: 'Valorisable', nonValorisable: 'Non valorisable (DAOM)' }
+
+// Two documents: the Convention-cadre, and the Avenant déchets (valorisable or
+// non-valorisable). The toggle switches between them; the avenant has a sub-toggle.
 export default function DocumentPreview({ company, validation }) {
-  const [view, setView] = useState('combined')
+  const [docType, setDocType] = useState('cadre') // 'cadre' | 'avenant'
+  const [kind, setKind] = useState('valorisable') // 'valorisable' | 'nonValorisable'
   const [pages, setPages] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const types = selectedTypes(company)
-  const viewOptions = useMemo(
-    () => [{ value: 'combined', label: 'Document complet' }, ...types.map((t) => ({ value: t, label: TYPE_LABEL[t] }))],
-    [types.join(',')],
-  )
-
-  // Keep the selected view valid when avenants change.
-  useEffect(() => {
-    if (view !== 'combined' && !types.includes(view)) setView('combined')
-  }, [types.join(','), view])
-
-  const key = JSON.stringify({ company, view })
+  const resolved = docType === 'cadre' ? 'cadre' : kind
+  const key = JSON.stringify({ company, resolved })
 
   useEffect(() => {
     let cancelled = false
@@ -37,9 +23,7 @@ export default function DocumentPreview({ company, validation }) {
     setError('')
     const t = setTimeout(async () => {
       try {
-        // Build the PDF blob, then render it to images (never an iframe → no
-        // accidental download in browsers set to "always download PDFs").
-        const blob = view === 'combined' ? await previewCombined(company) : await previewType(company, view)
+        const blob = await previewType(company, resolved)
         const imgs = await renderPdfToImages(blob)
         if (!cancelled) setPages(imgs)
       } catch (e) {
@@ -80,19 +64,30 @@ export default function DocumentPreview({ company, validation }) {
 
       <label>Document à inspecter</label>
       <div className="preview-tabs" role="tablist">
-        {viewOptions.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            role="tab"
-            aria-selected={view === o.value}
-            className={`preview-tab${view === o.value ? ' active' : ''}`}
-            onClick={() => setView(o.value)}
-          >
-            {o.label}
-          </button>
-        ))}
+        <button type="button" role="tab" aria-selected={docType === 'cadre'} className={`preview-tab${docType === 'cadre' ? ' active' : ''}`} onClick={() => setDocType('cadre')}>
+          Convention-cadre
+        </button>
+        <button type="button" role="tab" aria-selected={docType === 'avenant'} className={`preview-tab${docType === 'avenant' ? ' active' : ''}`} onClick={() => setDocType('avenant')}>
+          Avenant déchets
+        </button>
       </div>
+
+      {docType === 'avenant' && (
+        <div className="preview-subtabs" role="tablist">
+          {['valorisable', 'nonValorisable'].map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={kind === k}
+              className={`preview-subtab${kind === k ? ' active' : ''}`}
+              onClick={() => setKind(k)}
+            >
+              {KIND_LABEL[k]}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="preview-frame preview-pages" style={{ marginTop: 12 }}>
         {error ? (
@@ -107,21 +102,12 @@ export default function DocumentPreview({ company, validation }) {
 
       <h3>Télécharger</h3>
       <div className="btn-row" style={{ marginTop: 0 }}>
-        <button className="btn" disabled={busy} onClick={run(() => downloadAllCombined(company))}>
-          ⬇ Document complet (PDF)
+        <button className="btn" disabled={busy} onClick={run(() => downloadDocument(company, 'cadre'))}>
+          ⬇ Convention-cadre (PDF)
         </button>
-        {types.length > 1 && (
-          <button className="btn secondary" disabled={busy} onClick={run(() => downloadAllSeparate(company))}>
-            Fichiers séparés
-          </button>
-        )}
-      </div>
-      <div className="btn-row" style={{ marginTop: 8 }}>
-        {types.map((t) => (
-          <button key={t} className="btn ghost" disabled={busy} onClick={run(() => downloadDocument(company, t))}>
-            ⬇ {TYPE_LABEL[t]}
-          </button>
-        ))}
+        <button className="btn secondary" disabled={busy} onClick={run(() => downloadDocument(company, kind))}>
+          ⬇ Avenant déchets — {KIND_LABEL[kind]} (PDF)
+        </button>
       </div>
     </div>
   )

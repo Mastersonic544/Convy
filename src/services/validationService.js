@@ -54,12 +54,6 @@ export function validateCompany(company) {
     }
   }
 
-  const anyAvenant = c.avenants && (c.avenants.valorisable || c.avenants.nonValorisable)
-  // Cadre is always generated, so no avenant is not an error — just a note.
-  if (!anyAvenant) {
-    warnings.avenants = 'Aucun avenant sélectionné : seule la convention-cadre sera générée.'
-  }
-
   return { errors, warnings, ok: Object.keys(errors).length === 0 }
 }
 
